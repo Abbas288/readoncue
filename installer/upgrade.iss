@@ -24,3 +24,15 @@ begin
     end;
   Result := Folders[2];
 end;
+
+function BrowserHostAfterSetup(const Current, Host, Local: String; Enable: Boolean): String;
+begin
+  Result := Current;
+  { Older manual hosts start the retired executable when no player is running.
+    Take over only known registrations when the user selects the integration. }
+  if Enable and ((Current = '') or
+     (CompareText(Current, Local + '\Claude Reader\browser\native-host.json') = 0) or
+     (CompareText(Current, Local + '\Claude-uppl' + #228 + 'sning\webb\native-host.json') = 0)) then
+    Result := Host
+  else if not Enable and (CompareText(Current, Host) = 0) then Result := '';
+end;

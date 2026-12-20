@@ -204,17 +204,18 @@ end;
 #ifndef SmokeTest
 procedure BrowserHost(const Browser: String; Enable: Boolean);
 var
-  Key, Host, Current: String;
+  Key, Host, Current, Desired: String;
 begin
   Key := 'Software\' + Browser + '\{#HostKey}';
   Host := ExpandConstant('{app}\app\browser\native-host.json');
-  if RegValueExists(HKCU, Key, '') then begin
-    if not Enable and RegQueryStringValue(HKCU, Key, '', Current) and
-       (CompareText(Current, Host) = 0) then begin
-      RegDeleteValue(HKCU, Key, '');
-      RegDeleteKeyIfEmpty(HKCU, Key);
-    end;
-  end else if Enable and not RegWriteStringValue(HKCU, Key, '', Host) then
+  Current := '';
+  if RegValueExists(HKCU, Key, '') and not RegQueryStringValue(HKCU, Key, '', Current) then Exit;
+  Desired := BrowserHostAfterSetup(Current, Host, ExpandConstant('{localappdata}'), Enable);
+  if CompareText(Desired, Current) = 0 then Exit;
+  if Desired = '' then begin
+    RegDeleteValue(HKCU, Key, '');
+    RegDeleteKeyIfEmpty(HKCU, Key);
+  end else if not RegWriteStringValue(HKCU, Key, '', Desired) then
     SuppressibleMsgBox('Could not register the browser host for ' + Browser + '.',
       mbError, MB_OK, IDOK);
 end;

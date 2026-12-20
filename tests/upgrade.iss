@@ -17,6 +17,23 @@ begin
     RaiseException('Expected ' + Expected + ', got ' + Actual);
 end;
 
+procedure CheckBrowserHost(const Local, Old, Previous, Active: String);
+var
+  Host, Manual, Other: String;
+begin
+  Host := Active + '\app\browser\native-host.json';
+  Other := Local + '\other\browser\native-host.json';
+  Expect(BrowserHostAfterSetup('', Host, Local, True), Host);
+  Expect(BrowserHostAfterSetup(Host, Host, Local, False), '');
+  Expect(BrowserHostAfterSetup(Other, Host, Local, True), Other);
+  Expect(BrowserHostAfterSetup(Other, Host, Local, False), Other);
+  Manual := Previous + '\browser\native-host.json';
+  Expect(BrowserHostAfterSetup(Manual, Host, Local, False), Manual);
+  Expect(BrowserHostAfterSetup(Manual, Host, Local, True), Host);
+  Manual := Old + '\webb\native-host.json';
+  Expect(BrowserHostAfterSetup(Uppercase(Manual), Host, Local, True), Host);
+end;
+
 procedure CurStepChanged(Step: TSetupStep);
 var
   Local, Old, Previous, Active, OldExe, ActiveExe: String;
@@ -41,4 +58,5 @@ begin
   DeleteFile(ActiveExe);
   SaveStringToFile(Previous + '\app\ReadOnCue.exe', 'test', False);
   Expect(PlayerRoot(Local), Previous);
+  CheckBrowserHost(Local, Old, Previous, Active);
 end;
