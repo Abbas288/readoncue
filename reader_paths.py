@@ -16,10 +16,16 @@ def existing_or_default(parent, *names):
 
 
 def response_folder(folder):
-    """An older hook can create its first response folder after player startup."""
-    if folder.name != "Read on Cue":
+    """Keep the hook and player together even when empty folders survive an upgrade."""
+    names = ("Uppläsning", "Claude Reader", "Read on Cue")
+    if folder.name not in names:
         return folder
-    return existing_or_default(folder.parent, "Uppläsning", "Claude Reader", folder.name)
+    existing = [folder.parent / name for name in names if (folder.parent / name).is_dir()]
+    if len(existing) > 1:
+        for candidate in existing:
+            if any(path.is_file() for path in candidate.glob("*.txt")):
+                return candidate
+    return existing[0] if existing else folder
 
 
 def player_root(local):

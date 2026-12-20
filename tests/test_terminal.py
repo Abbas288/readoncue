@@ -53,6 +53,23 @@ class TerminalTests(unittest.TestCase):
             self.assertEqual(source.file, file)
             self.assertEqual([s.file for s in gui["list_sources"]().values()], [file])
 
+    def test_empty_older_folders_do_not_hide_saved_responses(self):
+        desktop = hook.TEXT_DIR
+        current = desktop / "Read on Cue"
+        previous = desktop / "Claude Reader"
+        for folder in (desktop / "Uppläsning", previous, current):
+            folder.mkdir()
+        (previous / "settings.json").write_text("{}")
+        for active in (current, previous):
+            with self.subTest(active=active.name), patch.object(hook, "TEXT_DIR", current):
+                file = hook.terminal.tab_file(active, "192:300")
+                file.write_text("Test.", encoding="utf-8")
+                [source] = gui["list_sources"]({"192:300": "Test"}).values()
+                self.assertEqual(source.file, file)
+                self.assertTrue(source.modified_at)
+                self.assertEqual([s.file for s in gui["list_sources"]().values()], [file])
+                file.unlink()
+
     def test_rename_preserves_file_and_source_key(self):
         [key] = gui["list_sources"]({"192:300": "One tab"})
         file = gui["list_sources"]({"192:300": "One tab"})[key].file
