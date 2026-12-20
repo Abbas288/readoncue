@@ -10,6 +10,13 @@ import reader_paths
 
 
 class ProductName(unittest.TestCase):
+    def test_setup_distinguishes_test_identity_from_installed_upgrade_id(self):
+        setup = (Path(__file__).resolve().parents[1] / "installer/reader.iss").read_text("utf-8")
+        # Windows must still recognize older installations. Test builds have no legacy users.
+        test, production = setup.split("#ifdef SmokeTest", 1)[1].split("#else", 1)
+        self.assertIn("AppId=ReadOnCue.SmokeTest", test.splitlines())
+        self.assertIn("AppId=Abbas288.ClaudeReader", production.split("#endif", 1)[0].splitlines())
+
     def test_public_files_use_only_the_current_product_name(self):
         root = Path(__file__).resolve().parents[1]
         files = [*root.glob("*.md"), root / "version.txt", root / "installer/components.txt",

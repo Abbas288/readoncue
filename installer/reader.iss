@@ -29,7 +29,7 @@ ExtraDiskSpaceRequired=310000000
 ; Preserve setup identity and previous task choices across the rename.
 SetupMutex=ClaudeReaderSetup
 #ifdef SmokeTest
-AppId=ClaudeReader.SmokeTest
+AppId=ReadOnCue.SmokeTest
 CreateUninstallRegKey=no
 CloseApplications=no
 OutputDir=..\build
