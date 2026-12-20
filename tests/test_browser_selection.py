@@ -23,6 +23,41 @@ class LocalVoice(unittest.IsolatedAsyncioTestCase):
 
 
 class Selection(unittest.TestCase):
+    def test_manual_upgrade_reuses_the_unpacked_extension(self):
+        # Exercise only the path resolver. Never install a host or touch HKCU.
+        with tempfile.TemporaryDirectory() as d:
+            local = Path(d)
+            current = local / "Read on Cue/browser/extension"
+            previous = local / "Claude Reader/browser/extension"
+            legacy = local / "Claude-uppläsning/webb/tillagg"
+
+            def resolved():
+                result = subprocess.run(
+                    ["pwsh", "-NoProfile", "-NonInteractive", "-Command",
+                     "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); "
+                     "& ./browser/extension-path.ps1 -Local $env:LOCALAPPDATA"],
+                    cwd=stage, env={**os.environ, "LOCALAPPDATA": str(local)},
+                    creationflags=subprocess.CREATE_NO_WINDOW, check=True,
+                    capture_output=True, encoding="utf-8", timeout=15)
+                return Path(result.stdout.strip())
+
+            self.assertEqual(resolved(), current)
+            previous.parents[1].mkdir(parents=True)
+            self.assertEqual(resolved(), previous)
+            legacy.parents[1].mkdir()
+            previous.parent.mkdir()
+            self.assertEqual(resolved(), previous)
+            current.mkdir(parents=True)
+            (current / "manifest.json").touch()
+            self.assertEqual(resolved(), current)
+            previous.mkdir(parents=True)
+            (previous / "manifest.json").touch()
+            self.assertEqual(resolved(), previous)
+            legacy.mkdir(parents=True)
+            self.assertEqual(resolved(), previous)
+            (legacy / "manifest.json").touch()
+            self.assertEqual(resolved(), legacy)
+
     def test_setup_registers_only_the_bundled_extension(self):
         browser = stage / "browser"
         host = json.loads((browser / "native-host.json").read_text("utf-8"))

@@ -1,15 +1,6 @@
 $ErrorActionPreference='Stop'
-# Retain the unpacked extension path already registered in existing browsers.
-$legacy = Join-Path $env:LOCALAPPDATA 'Claude-uppläsning'
-$previous = Join-Path $env:LOCALAPPDATA 'Claude Reader'
-$root = if (Test-Path -LiteralPath $legacy -PathType Container) {
-    Join-Path $legacy 'webb'
-} elseif (Test-Path -LiteralPath $previous -PathType Container) {
-    Join-Path $previous 'browser'
-} else {
-    Join-Path $env:LOCALAPPDATA 'Read on Cue\browser'
-}
-$extension = if (Test-Path -LiteralPath "$root\tillagg") { "$root\tillagg" } else { "$root\extension" }
+$extension = & "$PSScriptRoot\extension-path.ps1" -Local $env:LOCALAPPDATA
+$root = Split-Path -LiteralPath $extension
 New-Item -ItemType Directory -Force $extension | Out-Null
 foreach($file in 'manifest.json','background.js','options.html','options.js','icon-16.png','icon-32.png','icon-48.png','icon-128.png'){
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot "extension\$file") -Destination $extension -Force
