@@ -79,7 +79,13 @@ class Selection(unittest.TestCase):
             with self.subTest(folder=folder):
                 self.check_selection("titel", folder=folder)
 
-    def check_selection(self, title_field, *launch_args, folder="Read on Cue"):
+    def test_host_delivers_to_installed_player_despite_stale_directories(self):
+        for folder, exe in (("Read on Cue", "ReadOnCue.exe"), ("Claude Reader", "ReadOnCue.exe"),
+                            ("Claude Reader", "Claude-reader.exe")):
+            with self.subTest(folder=folder, exe=exe):
+                self.check_selection("title", folder=folder, installed=exe)
+
+    def check_selection(self, title_field, *launch_args, folder="Read on Cue", installed=None):
         # Hold the mutex to isolate this test even when the widget is closed.
         import ctypes
         from ctypes import wintypes
@@ -89,7 +95,13 @@ class Selection(unittest.TestCase):
         self.addCleanup(kernel.CloseHandle,wintypes.HANDLE(mutex))
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
-            if folder != "Read on Cue":
+            if installed:
+                for candidate in ("Claude-uppläsning", "Claude Reader", "Read on Cue"):
+                    (root / candidate / "app").mkdir(parents=True)
+                (root / folder / "app" / installed).touch()
+                if folder == "Read on Cue":
+                    (root / "Claude Reader" / "app" / "Claude-reader.exe").touch()
+            elif folder != "Read on Cue":
                 (root/"Claude Reader").mkdir()
                 (root/folder).mkdir(exist_ok=True)
             msg={"text":"A sample selection.",title_field:"A short title","sofie":False}

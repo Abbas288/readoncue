@@ -84,13 +84,11 @@ var
   Downloads: TDownloadWizardPage;
   PreviousIcon: String;
 
+#include "upgrade.iss"
+
 function InstallRoot(Param: String): String;
 begin
-  Result := ExpandConstant('{localappdata}\Claude-uppl' + #228 + 'sning');
-  if not DirExists(Result) then
-    Result := ExpandConstant('{localappdata}\Claude Reader');
-  if not DirExists(Result) then
-    Result := ExpandConstant('{localappdata}\Read on Cue');
+  Result := PlayerRoot(ExpandConstant('{localappdata}'));
 end;
 
 procedure InitializeWizard;

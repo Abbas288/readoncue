@@ -35,6 +35,7 @@ jobs:
         shell: pwsh
         run: |
           $compiler = & ./installer/runner-tools.ps1
+          & ./tests/test_upgrade.ps1 -CompilerPath $compiler
           & ./build.ps1 -Installer -CompilerPath $compiler
           python -B tests/run_hidden.py
           if ($LASTEXITCODE) { throw 'Player tests failed' }

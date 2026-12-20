@@ -47,6 +47,28 @@ class InstalledPaths(unittest.TestCase):
                     self.assertEqual(paths["TEXT_DIR"], desktop / text)
                     self.assertEqual(paths["WEB_QUEUE"], local / data / "browser-queue")
 
+    def test_installed_player_beats_stale_sibling_folders(self):
+        local = self.data.parent
+        folders = [local / name for name in ("Claude-uppläsning", "Claude Reader", "Read on Cue")]
+        for folder in folders:
+            (folder / "app").mkdir(parents=True)
+        with patch.object(Path, "home", return_value=self.home), patch.dict(os.environ, LOCALAPPDATA=str(local)):
+            for name, folder in (("ReadOnCue.exe", self.data), ("ReadOnCue.exe", folders[1]),
+                                 ("Claude-reader.exe", folders[1])):
+                with self.subTest(player=name, folder=folder.name):
+                    exe = folder / "app" / name
+                    exe.touch()
+                    if folder == self.data:
+                        (folders[1] / "app" / "Claude-reader.exe").touch()
+                    tools = folder / "tools"
+                    tools.mkdir(exist_ok=True)
+                    (tools / "ffmpeg.exe").touch()
+                    paths = runpy.run_path(reader_paths.__file__)
+                    exe.unlink()
+                    self.assertEqual(paths["DATA_DIR"], folder)
+                    self.assertEqual(paths["WEB_QUEUE"], folder / "browser-queue")
+                    self.assertEqual(paths["ffmpeg_executable"](), str(tools / "ffmpeg.exe"))
+
     def test_first_run_does_not_require_claude_or_write_to_a_bundle(self):
         state, bridge = reader_paths.installed_paths(self.home, self.data)
         self.assertEqual(state, self.data / "state")

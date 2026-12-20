@@ -22,9 +22,18 @@ def response_folder(folder):
     return existing_or_default(folder.parent, "Uppläsning", "Claude Reader", folder.name)
 
 
+def player_root(local):
+    """Match Setup and the native host, even if an old browser left folders behind."""
+    names = ("Claude-uppläsning", "Claude Reader", "Read on Cue")
+    for player, candidates in (("ReadOnCue.exe", names), ("Claude-reader.exe", names[:-1])):
+        for name in candidates:
+            if (local / name / "app" / player).is_file():
+                return local / name
+    return existing_or_default(local, *names)
+
+
 LOCAL = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
-# Match the installer and the browser's native messaging host.
-DATA_DIR = existing_or_default(LOCAL, "Claude-uppläsning", "Claude Reader", "Read on Cue")
+DATA_DIR = player_root(LOCAL)
 TEXT_DIR = response_folder(Path.home() / "Desktop" / "Read on Cue")
 AUDIO_CACHE = existing_or_default(DATA_DIR, "ljudcache-nst-v2", "audio-cache-nst-v2")
 # Cache identities must remain stable across upgrades.
