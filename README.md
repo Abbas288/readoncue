@@ -4,8 +4,6 @@ Select text and press **Ctrl+Alt+R** to hear it in Swedish or English on Windows
 
 **[Download Read on Cue for Windows 11 x64](https://github.com/Abbas288/readoncue/releases/latest/download/ReadOnCue-Setup.exe)** · [Release notes and checksums](https://github.com/Abbas288/readoncue/releases/latest) · [Code signing policy](SIGNING.md)
 
-Read on Cue was previously called **Claude Reader**. You can upgrade in place.
-
 1. Run **ReadOnCue-Setup.exe** and click **Install**. Leave the extras unchecked to get started.
 2. Select a paragraph in an app such as Notepad and press **Ctrl+Alt+R**. Keep that app focused while the reader grabs the text.
 
@@ -35,7 +33,7 @@ You can select these during installation or run Setup again later.
 
 Quit the player and run the [latest installer](https://github.com/Abbas288/readoncue/releases/latest). Read on Cue reuses the existing installation and data folders. If you use the unpacked browser extension, reload it after upgrading.
 
-To remove the player, open **Settings → Apps → Installed apps** and look for **Read on Cue** or the previous name. Saved responses and preferences stay on your PC. Remove a manually loaded browser extension in the browser.
+To remove the player, open **Settings → Apps → Installed apps** and look for **Read on Cue**. Saved responses and preferences stay on your PC. Remove a manually loaded browser extension in the browser.
 
 [Build and test from source](BUILD.md) · [Privacy](SIGNING.md#privacy) · [MIT license](LICENSE) · [Third-party components](installer/components.txt)
 

@@ -41,7 +41,7 @@ class ClaudeIntegration(unittest.TestCase):
         # A Windows temp path can contain '~' even when the install path does not.
         root = Path(self.enterContext(tempfile.TemporaryDirectory(prefix="reader~")))
         self.settings = root / ".claude" / "settings.json"
-        self.exe = Path("C:/Users/Åsa Smith/Claude Reader/ReaderHook.exe")
+        self.exe = Path("C:/Users/Åsa Smith/Read on Cue/app/hook/ReaderHook.exe")
         self.command = {"type": "command", "command": f'"{self.exe.as_posix()}"'}
 
     def write(self, data):

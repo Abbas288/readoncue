@@ -227,7 +227,7 @@ class LiveTempo(unittest.IsolatedAsyncioTestCase):
 
 class FFmpegLocation(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        root = Path(self.enterContext(tempfile.TemporaryDirectory())) / "Claude Reader"
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())) / "Read on Cue"
         self.enterContext(patch.object(gui["reader_paths"], "DATA_DIR", root))
         self.exe = root / "tools" / "ffmpeg.exe"
         self.exe.parent.mkdir(parents=True)

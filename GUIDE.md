@@ -37,7 +37,7 @@ Piper runs locally with NST for Swedish and Lessac for US English. The player ca
 
 If local synthesis fails for a Claude response, including when its model is missing, the app sends the failed clip and remaining clips to Microsoft through edge-tts (Sofie for Swedish, Jenny for English). This also applies to background prefetch and autoplay. For browser selections, Microsoft fallback is **off by default** and can be enabled in the extension settings.
 
-The optional Claude Code Stop hook reads the latest answer and may read the session transcript locally. It writes plain text under `%USERPROFILE%\Desktop\Read on Cue`. The app stores preferences, logs and tab associations under `%LOCALAPPDATA%\Read on Cue\state`. Prefetched audio and the temporary browser queue use the same local data directory. Upgrades keep previous folder names (`Claude Reader`, `Claude-uppläsning` or `Uppläsning`) and any existing state under `%USERPROFILE%\.claude\hooks`. The browser extension passes the selection and page title through a Windows Native Messaging host. The widget removes a queued file when it receives it.
+The optional Claude Code Stop hook reads the latest answer and may read the session transcript locally. It writes plain text under `%USERPROFILE%\Desktop\Read on Cue`. The app stores preferences, logs and tab associations under `%LOCALAPPDATA%\Read on Cue\state`. Prefetched audio and the temporary browser queue use the same local data directory. Upgrades keep existing folder names and any previous settings under `%USERPROFILE%\.claude\hooks`. The browser extension passes the selection and page title through a Windows Native Messaging host. The widget removes a queued file when it receives it.
 
 ## Changing an installation
 

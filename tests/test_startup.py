@@ -9,6 +9,19 @@ import reader_hook as hook
 import reader_paths
 
 
+class ProductName(unittest.TestCase):
+    def test_public_files_use_only_the_current_product_name(self):
+        root = Path(__file__).resolve().parents[1]
+        files = [*root.glob("*.md"), root / "version.txt", root / "installer/components.txt",
+                 root / "installer/signpath.xml", *root.glob(".github/workflows/*.yml"),
+                 root / "browser/native-host.json", *root.glob("browser/extension/*.*")]
+        for path in files:
+            if path.suffix == ".png":
+                continue
+            with self.subTest(file=path.name):
+                self.assertNotRegex(path.read_text(encoding="utf-8"), r"(?i)claude[ _-]?reader")
+
+
 class InstalledPaths(unittest.TestCase):
     def setUp(self):
         self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))

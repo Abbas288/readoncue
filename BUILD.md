@@ -92,7 +92,7 @@ Start-Process (Join-Path $app 'ReadOnCue.exe')
 
 For an installer-managed upgrade, run Setup over the existing installation. Keep the original application ID and native messaging host ID so Windows and the browser recognize the upgrade.
 
-For manual installations, close the player and back up the existing app and hook files. Keep the original data directory (`Claude-uppläsning` or `Claude Reader` under `%LOCALAPPDATA%`). Copy `ReadOnCue.exe` into its `app` folder, update desktop copies and repoint shortcuts from `Claude-reader.exe`. Update `reader_paths.py` beside the manual hook. If you use the extension, run `browser/install.ps1` again and reload it. Confirm the new player launches before retiring the old executable.
+For manual installations, close the player and back up the existing app and hook files. Keep the existing data folder under `%LOCALAPPDATA%`. Look for the folder containing `piper-nst`. Copy `ReadOnCue.exe` into its `app` subfolder and update desktop copies and shortcuts to point to the new executable. Update `reader_paths.py` beside the manual hook. If you use the extension, run `browser/install.ps1` again and reload it. Confirm the new player launches before retiring the old executable.
 
 If running from source, keep `tempo_audio.py`, `desktop_selection.py`, `speed_wheel.py` and the compiled `SelectionBridge.exe` beside `reader_widget.pyw`.
 
@@ -100,7 +100,7 @@ For versions before 1.5, also copy both updated speech rule files and `reader_ho
 
 For versions before 1.3, place both Lessac files beside your existing NST model. Old text files may already contain expanded Swedish abbreviations. New responses are formatted for speech when the player chooses a voice.
 
-When upgrading from version 1.1 or earlier, keep the original app directory under `%LOCALAPPDATA%\Claude-uppläsning`. Copy the hook files listed above. Update the Stop hook and any stop shortcut to use `reader_hook.py`. Run the browser installer again and reload the extension in your browser.
+When upgrading from version 1.1 or earlier, copy the hook files listed above. Update the Stop hook and any stop shortcut to use `reader_hook.py`. Run the browser installer again and reload the extension in your browser.
 
 The player imports older preferences and tab bindings without changing the original files. It reuses existing response, voice and cache directories. The browser installer preserves the original extension path and ID.
 
