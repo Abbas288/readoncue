@@ -39,9 +39,10 @@ With the virtual environment activated, build the three helpers and run the test
 python -B tests/run_hidden.py
 ```
 
-For end-to-end testing, run the following after building the installer. Both runs use a fresh temporary profile in `build`, synthesize test sentences in both languages and uninstall. The test build disables user shortcuts, Windows registration and automatic launch. The integration run exercises the packaged hook against synthetic settings.
+For end-to-end testing, run the following after building the installer. The upgrade checks use temporary paths without changing Windows registration. Both installation runs use a fresh temporary profile in `build`, synthesize test sentences in both languages and uninstall. The test build disables user shortcuts, Windows registration and automatic launch. The integration run exercises the packaged hook against synthetic settings.
 
 ```powershell
+.\tests\test_upgrade.ps1 -CompilerPath $compiler
 .\tests\test_installer.ps1 -CompilerPath $compiler
 .\tests\test_installer.ps1 -CompilerPath $compiler -WithIntegrations
 ```

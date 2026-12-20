@@ -1,6 +1,6 @@
 # Code signing policy
 
-Read on Cue has applied to the [SignPath Foundation](https://signpath.org/) for free signing of future Windows installers. **Versions 1.9.0 and 1.10.0 are unsigned.** Check the [release notes](https://github.com/Abbas288/readoncue/releases) for the status of each download.
+Read on Cue has applied to the [SignPath Foundation](https://signpath.org/) for free signing of future Windows installers. **Windows installers through 1.10.1 are unsigned.** Check the [release notes](https://github.com/Abbas288/readoncue/releases) for the status of each download.
 
 Once approved, releases signed under this program will carry the following credit.
 

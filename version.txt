@@ -1,11 +1,11 @@
 VSVersionInfo(
-  ffi=FixedFileInfo(filevers=(1, 10, 0, 0), prodvers=(1, 10, 0, 0),
+  ffi=FixedFileInfo(filevers=(1, 10, 1, 0), prodvers=(1, 10, 1, 0),
                     mask=0x3f, flags=0, OS=0x40004, fileType=1, subtype=0, date=(0, 0)),
   kids=[StringFileInfo([StringTable('040904B0', [
     StringStruct('FileDescription', 'Read on Cue – Swedish and English text-to-speech'),
-    StringStruct('FileVersion', '1.10.0'),
+    StringStruct('FileVersion', '1.10.1'),
     StringStruct('InternalName', 'ReadOnCue'),
     StringStruct('OriginalFilename', 'ReadOnCue.exe'),
     StringStruct('ProductName', 'Read on Cue'),
-    StringStruct('ProductVersion', '1.10.0')])]),
+    StringStruct('ProductVersion', '1.10.1')])]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])])
