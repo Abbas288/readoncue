@@ -1,0 +1,334 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url("fonts/dm-sans.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("fonts/instrument-serif-italic.woff2") format("woff2");
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --ink: #111317;
+  --subtle: #565961;
+  --paper: #fcfcfa;
+  --line: #dedfdf;
+  --blue: #2356ed;
+  --highlight: #c9dfff;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.5 "DM Sans", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p { margin: 0 }
+a { color: inherit; text-decoration: none }
+button, select { font: inherit; color: inherit; cursor: pointer; border: 0; background: none }
+svg { display: block; flex-shrink: 0 }
+:focus-visible { outline: 3px solid #134fd4; outline-offset: 5px }
+::selection { color: var(--ink); background: var(--highlight) }
+.shell { width: min(1120px, 88%); margin-inline: auto }
+
+header, footer, nav, .brand, .github {
+  display: flex;
+  align-items: center;
+}
+header, footer { justify-content: space-between }
+header { height: 96px }
+.brand { gap: 11px; font-size: 23px; letter-spacing: -.055em; font-weight: 720; white-space: nowrap }
+nav { gap: 38px; font-size: 15px; font-weight: 550; letter-spacing: -.015em }
+nav a { padding-block: 10px; transition: color .18s }
+nav a:hover { color: var(--blue) }
+.github { gap: 8px }
+.github svg { width: 19px }
+.github .arrow, .language svg, .steps svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.github .arrow { width: 15px; margin-left: -4px }
+
+.intro { text-align: center; padding: clamp(52px, 5.3vw, 88px) 16px clamp(46px, 4vw, 64px) }
+h1 {
+  font-size: clamp(60px, 7.65vw, 110px);
+  letter-spacing: -.066em;
+  word-spacing: .03em;
+  font-weight: 610;
+  line-height: 1.06;
+}
+.selection {
+  display: inline-block;
+  position: relative;
+  padding: .02em .12em .025em .065em;
+  line-height: .98;
+  background: var(--highlight);
+  border-inline: max(2px, .024em) solid #417cf8;
+}
+.selection::before, .selection::after {
+  content: "";
+  position: absolute;
+  width: .135em;
+  aspect-ratio: 1;
+  background: #417cf8;
+  border-radius: 50%;
+}
+.selection::before { left: 0; top: 0; transform: translate(-60%, -82%) }
+.selection::after { right: 0; bottom: 0; transform: translate(60%, 82%) }
+h1 em {
+  display: inline-block;
+  margin-left: .038em;
+  font: italic 1.13em/.95 "Instrument Serif", Georgia, serif;
+  letter-spacing: -.04em;
+  word-spacing: 0;
+}
+.intro p {
+  margin: 29px auto 0;
+  color: var(--subtle);
+  font-size: clamp(18px, 1.46vw, 21px);
+  letter-spacing: -.023em;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.actions { display: flex; justify-content: center; gap: 13px; margin-top: 30px }
+.pill {
+  min-height: 56px;
+  padding: 0 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  border-radius: 100px;
+  font-weight: 620;
+  letter-spacing: -.021em;
+  transition: background-color .18s, transform .18s, box-shadow .18s;
+}
+.pill svg { width: 21px }
+.primary { color: white; background: var(--blue); box-shadow: inset 0 1px 1px #ffffff38, 0 3px 6px #164cef18 }
+.primary:hover { background: #1745ce; box-shadow: 0 5px 16px #164cef2d }
+.secondary { background: white; border: 1px solid #d6d7da; box-shadow: 0 2px 3px #00000005 }
+.secondary:hover { background: #f2f4f9 }
+.secondary span { color: #646a74; font-size: .88em; font-weight: 470; margin-left: 1px }
+.pill:active { transform: scale(.98) }
+
+/* The paper and the voice controls stay live at every viewport size. */
+.scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 65px 22px 86px;
+  min-height: clamp(410px, 37vw, 486px);
+  isolation: isolate;
+}
+.lake {
+  position: absolute;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 63%;
+  border-radius: 26px;
+}
+.paper {
+  position: relative;
+  width: min(100%, 555px);
+  background: #fffefd;
+  border-radius: 17px;
+  box-shadow: 0 25px 52px #091c4038, 0 3px 11px #09133019, 0 0 0 1px #0001;
+}
+.titlebar, .clock { display: flex; align-items: center; gap: 10px }
+.titlebar {
+  height: 52px;
+  padding: 0 23px;
+  background: #f4f6fb;
+  color: #383b42;
+  letter-spacing: -.015em;
+  font-size: 15px;
+  font-weight: 550;
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom: 1px solid #e3e7ed;
+}
+.titlebar svg { width: 18px }
+.clock { margin-left: auto; font-size: 14px; color: #626978; font-variant-numeric: tabular-nums }
+.clock svg { width: 19px }
+.paper p { margin: 29px 35px 52px; font: 25px/1.46 Georgia, "Times New Roman", serif; letter-spacing: -.016em; text-wrap: pretty }
+.marked {
+  background: var(--highlight);
+  box-shadow: -.08em 0 var(--highlight), .08em 0 var(--highlight);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-block: .055em;
+}
+.player {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+  color: white;
+  background: #090909;
+  border: 1px solid #424242;
+  border-radius: 50px;
+  padding: 5px 8px;
+  box-shadow: 0 12px 19px #07153430, 0 3px 6px #0715342b;
+}
+.language { position: relative; display: flex; margin-right: 7px; padding-right: 7px }
+.language::after { content: ""; height: 22px; width: 1px; background: #393939; position: absolute; right: 0; top: 11px }
+.language svg { position: absolute; top: 14px; left: 11px; width: 16px; pointer-events: none; stroke-width: 2.2 }
+.language select { appearance: none; padding: 0 8px 0 34px; font-weight: 520; font-size: 15px; letter-spacing: -.012em; color-scheme: dark }
+.language option { background: #171717; color: white }
+.player button, .language select { height: 44px; border-radius: 40px }
+.player button { width: 44px; display: grid; place-items: center; padding: 0 }
+.player button:disabled { opacity: .48; cursor: default }
+.player button:enabled:hover, .language:hover { background: #262628; border-radius: 40px }
+.player :focus-visible { outline: 2px solid white; outline-offset: 0 }
+.player button svg { width: 24px; fill: currentColor }
+#play svg { width: 36px }
+.pause, .playing .play { display: none }
+.playing .pause { display: initial }
+#notice:not(:empty), noscript { position: absolute; bottom: 6px; background: white; padding: 5px 10px; border-radius: 8px; font-size: 14px }
+@media (scripting: none) { .player { display: none } }
+
+.info { margin: 0 auto; width: min(1000px, 83%); padding-block: clamp(66px, 7.5vw, 110px) }
+h2 { font-size: clamp(40px, 4vw, 56px); font-weight: 580; letter-spacing: -.064em; line-height: 1.1 }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6%; margin-top: 52px }
+.steps svg, .keys { color: var(--blue); height: 32px }
+.keys { display: flex; align-items: center; gap: 5px; font-size: 14px }
+kbd { border-radius: 6px; padding: 1px 6px; border: 1.5px solid currentColor; border-bottom-width: 3px; font: 600 15px/1.4 "DM Sans", sans-serif }
+h3 { font-weight: 620; font-size: 23px; letter-spacing: -.043em; margin: 17px 0 8px }
+.info p, #setup p { color: var(--subtle); letter-spacing: -.01em; line-height: 1.62 }
+.faq { display: grid; grid-template-columns: 35% 1fr; border-top: 1px solid var(--line) }
+details { border-bottom: 1px solid var(--line) }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; cursor: pointer; padding: 19px 0; font-size: 20px; font-weight: 530; letter-spacing: -.034em; list-style: none }
+summary::-webkit-details-marker { display: none }
+summary::after { content: "+"; font-size: 25px; line-height: 1; font-weight: 400 }
+details[open] summary::after { content: "−" }
+details:first-child summary { padding-top: 9px }
+summary:hover { color: var(--blue) }
+details p { max-width: 60ch; margin-bottom: 15px }
+details p:last-child { padding-bottom: 10px }
+p a, noscript a { color: var(--blue); text-decoration: underline; text-underline-offset: .15em }
+footer { border-top: 1px solid var(--line); padding-block: 34px 42px }
+footer .brand { font-size: 19px; gap: 8px }
+footer nav { font-size: 14px; gap: 25px; color: var(--subtle) }
+
+html:has(dialog[open]) { overflow: hidden }
+dialog {
+  width: min(94%, 480px);
+  color: var(--ink);
+  padding: 38px 32px 32px;
+  background: var(--paper);
+  border-radius: 22px;
+  border: 0;
+  box-shadow: 0 25px 72px #0a162b36;
+}
+dialog::backdrop { background: #101523b0; backdrop-filter: blur(7px) }
+dialog form button {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 40px;
+  height: 40px;
+  line-height: 35px;
+  font-size: 29px;
+  font-weight: 400;
+  border-radius: 100%;
+}
+dialog form button:hover { background: #0001 }
+#demo { background: transparent; padding: 54px 0 0; width: min(94%, 1080px, calc((100dvh - 92px) * 16 / 9)); box-shadow: none; border-radius: 0 }
+#demo form button { background: #ffffffeb; top: 4px; right: 4px }
+#demo form button:hover { background: white }
+video { width: 100%; aspect-ratio: 16/9; border-radius: 14px; display: block; background: #000 }
+#video-error { padding: 10px 12px; background: white; text-align: center; border-radius: 8px }
+#setup h2 { font-size: 34px }
+#setup p { margin-top: 17px }
+#setup .pill { margin-top: 25px; width: 100%; padding-inline: 8px; font-size: clamp(14px, 3.9vw, 16px) }
+
+@media (min-width: 821px) and (max-height: 890px) {
+  header { height: 80px }
+  .intro { padding-block: clamp(24px, 5vh, 42px) }
+  h1 { font-size: clamp(68px, 11.6vh, 7.65vw) }
+  .intro p { font-size: 18px; margin-top: 21px }
+  .actions { margin-top: 24px }
+  .scene { min-height: 410px; padding-block: 51px 76px }
+}
+@media (min-width: 821px) and (max-height: 750px) {
+  .intro { padding-block: 26px 32px }
+  .scene { min-height: 390px; padding-block: 38px 80px }
+  .paper p { margin-block: 24px 44px }
+}
+@media (max-width: 820px) {
+  header { height: 80px }
+  .shell { width: 92% }
+  .info { width: 88% }
+  .brand { font-size: 20px; gap: 8px }
+  .brand img { width: 26px }
+  nav { gap: 24px }
+  .intro { padding-top: 44px }
+  h1 { font-size: 9.6vw }
+  .steps { gap: 25px }
+  .faq { grid-template-columns: 31% 1fr }
+  .scene { padding: 55px 45px 78px }
+  .paper p { font-size: 23px }
+}
+
+@media (max-width: 650px) {
+  header { height: 70px }
+  header.shell { width: 90% }
+  nav { gap: 18px; font-size: 14px }
+  .github .arrow { display: none }
+  .github span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .github svg { width: 21px }
+  .intro { padding: 40px 15px 34px }
+  h1 { font-size: 10.1vw }
+  .intro p { font-size: 17px; max-width: 364px; margin-top: 22px }
+  .intro p br { display: none }
+  .actions { margin-top: 23px; gap: 9px }
+  .pill { min-height: 49px; padding-inline: 15px; font-size: 14px; gap: 8px }
+  .pill svg { width: 18px }
+  .secondary span { display: none }
+  .scene { min-height: 390px; padding: 57px 6% 78px }
+  .lake { border-radius: 20px; object-position: 35% center }
+  .paper { border-radius: 13px }
+  .titlebar { height: 44px; font-size: 13px; padding-inline: 16px; gap: 7px }
+  .clock { font-size: 13px; gap: 7px }
+  .titlebar svg { width: 15px }
+  .paper p { margin: 21px 22px 44px; font-size: clamp(19px, 4.8vw, 23px); line-height: 1.45 }
+  .steps, .faq { grid-template-columns: 1fr; gap: 30px }
+  .steps { margin-top: 34px }
+  h3 { margin: 8px 0 5px }
+  summary { font-size: 18px }
+  footer { flex-direction: column; gap: 14px }
+  #setup { padding: 36px 20px 24px }
+}
+@media (max-width: 480px) {
+  .intro { padding-top: 38px }
+  h1 { font-size: 15.1vw }
+  h1 em { display: block; font-size: 1.24em; margin-top: .11em }
+}
+@media (max-width: 380px) {
+  .brand { font-size: 17px; gap: 6px }
+  .brand img { width: 22px }
+  nav { gap: 12px; font-size: 13px }
+  .pill { padding-inline: 11px; font-size: 13px; gap: 6px }
+  .actions { gap: 6px }
+  .scene { padding-inline: 4% }
+}
+@media (max-width: 350px) {
+  .for-windows { display: none }
+  .actions { gap: 9px }
+  .pill { font-size: 14px; padding-inline: 13px }
+  #setup .pill { font-size: 13px }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto }
+  .pill, nav a { transition: none }
+}

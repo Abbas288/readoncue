@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Read on Cue — Offline text to speech for Windows</title>
+  <meta name="description" content="Select text and press Ctrl+Alt+R to hear it aloud in English or Swedish. Try both voices in this free, open-source player for Windows 11.">
+  <meta name="theme-color" content="#fcfcfa">
+  <link rel="icon" href="media/cue.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="player.js" defer></script>
+</head>
+<body id="top">
+  <header class="shell">
+    <a class="brand" href="#top"><img src="media/cue.svg" alt="" width="31" height="33">Read on Cue</a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a class="github" href="https://github.com/Abbas288/readoncue">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.63 22.41c.58.1.79-.25.79-.55v-2.15c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.97.1-.75.4-1.26.74-1.55-2.56-.28-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.94 10.94 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05a4.46 4.46 0 0 1 1.19 3.09c0 4.43-2.7 5.41-5.27 5.69.42.36.79 1.06.79 2.14v3.17c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg>
+        <span>GitHub</span>
+        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8"/></svg>
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1><span class="selection">Select text.</span> <em>Hear it.</em></h1>
+      <p>Listen offline in English or Swedish with one shortcut. <br>Free and open source for Windows 11.</p>
+      <div class="actions">
+        <a class="pill primary" href="https://github.com/Abbas288/readoncue/releases/latest" data-dialog="setup">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M1 1h8.4v8.4H1zM10.6 1H19v8.4h-8.4zM1 10.6h8.4V19H1zM10.6 10.6H19V19h-8.4z"/></svg>
+          <span>Download<span class="for-windows"> for Windows</span></span>
+        </a>
+        <a class="pill secondary" href="media/demo.mp4" data-dialog="demo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M10 7.6v8.8l7-4.4z" fill="currentColor"/></svg>
+          Watch demo <span>0:17</span>
+        </a>
+      </div>
+    </div>
+
+    <section class="scene shell" aria-label="Try the voices">
+      <img class="lake" src="media/lake.webp" fetchpriority="high" alt="">
+      <div class="paper">
+        <div class="titlebar">
+          <svg viewBox="0 0 20 24" aria-hidden="true"><rect x="1" y="1" width="18" height="22" rx="3" fill="#487ef8"/><path d="M5 7h10M5 12h10M5 17h6" stroke="white" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span id="filename">Morning notes.txt</span>
+          <span class="clock" aria-hidden="true">
+            <svg viewBox="0 0 24 20"><path d="M2 8v4M7 4v12M12 1v18M17 6v8M22 8v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            <span id="time">0:07</span>
+          </span>
+        </div>
+        <p id="en"><span class="marked">Just before sunrise, the lake fell silent.</span> <span>A loon called from across the water, and for a moment, the mountains sang back.</span></p>
+        <p id="sv" lang="sv" hidden><span>Strax före soluppgången blev det alldeles tyst vid sjön.</span> <span>En lom ropade från andra sidan vattnet, och för ett ögonblick sjöng bergen tillbaka.</span></p>
+        <div class="player" role="group" aria-label="Voice sample">
+          <label class="language">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>
+            <select id="language" aria-label="Sample language">
+              <option value="en" data-audio="media/en.m4a">English</option>
+              <option value="sv" data-audio="media/sv.m4a" lang="sv">Svenska</option>
+            </select>
+          </label>
+          <button type="button" id="play" aria-label="Play voice sample" title="Play voice sample">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <circle id="progress" cx="18" cy="18" r="16" stroke="currentColor" stroke-width="2" fill="none" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/>
+              <path class="play" d="M13.5 9.5V26.5L27 18Z"/>
+              <path class="pause" d="M12 10h4v16h-4zM20 10h4v16h-4z"/>
+            </svg>
+          </button>
+          <button type="button" id="stop" aria-label="Stop voice sample" title="Stop voice sample" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </button>
+        </div>
+      </div>
+      <p id="notice" role="status"></p>
+      <audio id="audio" preload="none" src="media/en.m4a"></audio>
+      <noscript><a href="media/en.m4a">Listen in English</a> · <a href="media/sv.m4a">Lyssna på svenska</a></noscript>
+    </section>
+
+    <section class="info" id="how">
+      <h2>How it works</h2>
+      <div class="steps">
+        <div>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h21M5 15h13M5 23h7M19 13l1.5 15 4-5.3 6-1.5z"/></svg>
+          <h3>Select a passage</h3>
+          <p>Highlight text in a supported Windows app. Try a paragraph in Notepad first.</p>
+        </div>
+        <div>
+          <div class="keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd></div>
+          <h3>Press the shortcut</h3>
+          <p>Keep the app in focus. Read on Cue picks a voice and starts reading without changing your clipboard.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9h6m6 0h12M4 23h12m6 0h6"/><circle cx="13" cy="9" r="3"/><circle cx="19" cy="23" r="3"/></svg>
+          <h3>Set your pace</h3>
+          <p>Pause and resume with Play. Right-click it to adjust speed from 0.75× to 2× while keeping the same pitch.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="info faq" id="faq">
+      <h2>Questions</h2>
+      <div>
+        <details>
+          <summary>What do I need to get started?</summary>
+          <p>Windows 11 x64 and an internet connection for setup. The installer downloads about 188 MB for the voices and audio tools. You can leave the extras unchecked. No account or subscription is required.</p>
+          <p>The installer is unsigned, so Windows may show a warning. Check the <a href="https://github.com/Abbas288/readoncue/releases/latest">release notes and checksums</a> before running it.</p>
+        </details>
+        <details>
+          <summary>Does my text stay on my PC?</summary>
+          <p>Yes for the keyboard shortcut and pasted text. Both use local voices and work offline after setup.</p>
+          <p>The optional Chrome and Edge extension can use Microsoft speech if you enable it. The optional Claude Code integration can send text to Microsoft if local speech fails. <a href="https://github.com/Abbas288/readoncue/blob/main/SIGNING.md#privacy">Read the privacy details</a>.</p>
+        </details>
+        <details>
+          <summary>What if the shortcut doesn't work?</summary>
+          <p>Press F1 in the player to check the active shortcut. If another app uses Ctrl+Alt+R, the player tries Ctrl+Alt+Shift+R.</p>
+          <p>Some editors keep selections private. Copy the text, press Ctrl+Alt+U to focus the player, then press Ctrl+V. The shortcut can’t read images or password fields.</p>
+        </details>
+        <details>
+          <summary>Can I switch languages?</summary>
+          <p>Yes. Right-click Play and choose EN for American English or SV for Swedish. Auto chooses one voice for each selection. For a short phrase or a mix of languages, pick the voice yourself.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell">
+    <a class="brand" href="#top"><img src="media/cue.svg" alt="" width="25" height="27">Read on Cue</a>
+    <nav aria-label="Resources">
+      <a href="https://github.com/Abbas288/readoncue/blob/main/GUIDE.md">Player guide</a>
+      <a href="https://github.com/Abbas288/readoncue/issues/new">Feedback</a>
+      <a href="https://github.com/Abbas288/readoncue/blob/main/LICENSE">MIT license</a>
+    </nav>
+  </footer>
+
+  <dialog id="demo" aria-label="Read on Cue video demonstration">
+    <form method="dialog"><button aria-label="Close demo" autofocus>×</button></form>
+    <video preload="none" playsinline aria-label="Select text, press Ctrl+Alt+R, then pause or change playback speed">
+      <track kind="captions" label="English" src="media/demo.vtt" srclang="en">
+    </video>
+    <p id="video-error" role="status" hidden>Video unavailable. <a href="#how">Read the steps instead</a>.</p>
+  </dialog>
+  <dialog id="setup" aria-labelledby="setup-title">
+    <form method="dialog"><button aria-label="Close download">×</button></form>
+    <h2 id="setup-title">Read on Cue</h2>
+    <p>For Windows 11 x64. Setup installs both voices and downloads about 188 MB. Leave the extras unchecked to start with offline reading.</p>
+    <p>The installer is unsigned. Windows may show a warning. You can <a href="https://github.com/Abbas288/readoncue/releases/latest">check the SHA-256 checksum</a> before running it.</p>
+    <a class="pill primary" href="https://github.com/Abbas288/readoncue/releases/latest/download/ReadOnCue-Setup.exe">Download ReadOnCue-Setup.exe</a>
+  </dialog>
+</body>
+</html>
