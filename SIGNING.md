@@ -1,10 +1,6 @@
 # Code signing policy
 
-Read on Cue has applied to the [SignPath Foundation](https://signpath.org/) for free signing of future Windows installers. **Windows installers through 1.10.1 are unsigned.** Check the [release notes](https://github.com/Abbas288/readoncue/releases) for the status of each download.
-
-Once approved, releases signed under this program will carry the following credit.
-
-> Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)
+**Windows installers through 1.10.1 are unsigned.** Read on Cue has no active signing certificate. Check the [release notes](https://github.com/Abbas288/readoncue/releases) for each download's signing status and SHA-256 checksum.
 
 [Abbas288](https://github.com/Abbas288) is the sole committer, reviewer and signing approver. External contributions require maintainer review. Each signing request requires manual approval. The workflow can submit only the outer Windows installer built from `main` on a GitHub-hosted runner. It cannot publish a release or change the repository.
 
@@ -16,7 +12,7 @@ The [SignPath Foundation](https://signpath.org/terms) offers free signing to app
 
 [Microsoft Store distribution](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) is a separate option. Microsoft signs accepted MSIX packages. Publishing the current EXE via the Store would still require publisher signing.
 
-## First-time setup for maintainers
+## Future signing setup for maintainers
 
 1. Review the [eligibility and security requirements](https://signpath.org/terms), enable MFA for the project team and [apply to the Foundation](https://signpath.org/apply). Provide the repository, release and privacy links. Approval depends on the Foundation's review.
 2. After approval, connect only this repository to the [SignPath GitHub integration](https://docs.signpath.io/trusted-build-systems/github). Restrict the release policy to this repository, the Windows installer workflow and the main branch. Require manual approval for each request. Use [the installer configuration](installer/signpath.xml) as the default artifact configuration. It checks the ZIP member name, product and build version.
