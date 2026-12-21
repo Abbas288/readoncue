@@ -35,7 +35,7 @@ with patch.object(tk.Tk,"__init__",hidden(tk.Tk.__init__)), patch.object(tk.Topl
     tests = ["test_languages", "test_app", "test_clip_transitions", "test_audio_cache", "test_navigation", "test_tempo",
              "test_voice_selection", "test_startup", "test_progressive_playback", "test_terminal", "test_claude_integration",
              "test_browser_selection", "test_desktop_selection", "test_source_selection", "test_playback_menu", "test_menu_placement",
-             "test_keyboard.GlobalShortcuts", "test_keyboard.Keyboard.test_keyboard_commands"]
+             "test_keyboard.GlobalShortcuts", "test_keyboard.Keyboard.test_keyboard_commands", "test_site_widget"]
     suite=unittest.defaultTestLoader.loadTestsFromNames(tests)
     result=unittest.TextTestRunner(verbosity=1).run(suite)
     gc.collect()

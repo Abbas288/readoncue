@@ -56,23 +56,20 @@
         <p id="en"><span class="marked">Just before sunrise, the lake fell silent.</span> <span>A loon called from across the water, and for a moment, the mountains sang back.</span></p>
         <p id="sv" lang="sv" hidden><span>Strax före soluppgången blev det alldeles tyst vid sjön.</span> <span>En lom ropade från andra sidan vattnet, och för ett ögonblick sjöng bergen tillbaka.</span></p>
         <div class="player" role="group" aria-label="Voice sample">
-          <label class="language">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>
-            <select id="language" aria-label="Sample language">
-              <option value="en" data-audio="media/en.m4a">English</option>
-              <option value="sv" data-audio="media/sv.m4a" lang="sv">Svenska</option>
-            </select>
-          </label>
+          <div class="sources">
+            <button type="button" id="source" aria-label="Choose voice sample" aria-expanded="false" aria-controls="samples"></button>
+            <div id="samples" role="group" aria-label="Voice samples" hidden>
+              <button type="button" value="en" data-audio="media/en.m4a" aria-pressed="true">English</button>
+              <button type="button" value="sv" data-audio="media/sv.m4a" aria-pressed="false" lang="sv">Svenska</button>
+            </div>
+          </div>
           <button type="button" id="play" aria-label="Play voice sample" title="Play voice sample">
-            <svg viewBox="0 0 36 36" aria-hidden="true">
-              <circle id="progress" cx="18" cy="18" r="16" stroke="currentColor" stroke-width="2" fill="none" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/>
-              <path class="play" d="M13.5 9.5V26.5L27 18Z"/>
-              <path class="pause" d="M12 10h4v16h-4zM20 10h4v16h-4z"/>
+            <svg viewBox="0 0 25 28" aria-hidden="true" fill="none" stroke-width="1.32">
+              <circle cx="12.5" cy="14" r="9.3" stroke="#484848"/>
+              <circle id="progress" cx="12.5" cy="14" r="9.3" stroke="#e6e6e6" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 12.5 14)"/>
             </svg>
           </button>
-          <button type="button" id="stop" aria-label="Stop voice sample" title="Stop voice sample" disabled>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
-          </button>
+          <button type="button" id="stop" aria-label="Stop voice sample" title="Stop voice sample" disabled></button>
         </div>
       </div>
       <p id="notice" role="status"></p>
