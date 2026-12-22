@@ -6,11 +6,11 @@ import unittest
 from unittest.mock import patch
 import zlib
 
-repo = Path(__file__).resolve().parents[1]
-widget = repo / "docs" / "media" / "widget.png"
-sys.path.insert(0, str(repo))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import widget_surface as ws
 
+repo = Path(__file__).resolve().parents[1]
+widget = repo / "docs" / "media" / "widget.png"
 states = ("idle", "playing", "paused")
 buttons = ("source", "play", "stop")
 columns = [(None, None)] + [(b, None) for b in buttons] + [(b, b) for b in buttons]

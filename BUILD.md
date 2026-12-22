@@ -38,6 +38,7 @@ Run the workflow checks locally with the development dependencies.
 
 ```powershell
 python -m pip install -r requirements-dev.txt
+python -m ruff check .
 python -B -m unittest discover -s tests -p test_quality.py
 ```
 

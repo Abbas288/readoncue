@@ -24,9 +24,8 @@ from tkinter import font as tkfont
 from tkinter import messagebox
 from typing import NamedTuple
 
-APP_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(APP_DIR))
-import reader_hook  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import reader_hook
 import reader_paths
 import desktop_selection
 from reader_paths import AUDIO_CACHE, WEB_QUEUE
@@ -35,6 +34,7 @@ import tempo_audio
 from widget_surface import MINI, NORMAL, WidgetSurface, ViewState, menu_icon_data, round_popup
 from speed_wheel import SPEEDS, SpeedWheel
 
+APP_DIR = Path(__file__).resolve().parent
 APP_NAME = "Read on Cue"
 PREFERENCES = reader_paths.STATE_DIR / "reader_preferences.json"
 SELECTION_LIMIT = desktop_selection.LIMIT
@@ -1963,7 +1963,10 @@ class Controller:
         pad = round(8 * self.scale)
         frame = tk.Frame(menu, bg=bg, padx=pad, pady=pad)
         frame.pack(padx=1, pady=1)
-        close = lambda: self.close_menu(menu)
+
+        def close():
+            return self.close_menu(menu)
+
         tk.Button(frame, text="×", command=close, cursor="hand2", font=self.text_font,
                   bd=0, pady=0, bg=bg, fg="white", activebackground="#333333", activeforeground="white"
                   ).grid(row=0, column=1, sticky="e")

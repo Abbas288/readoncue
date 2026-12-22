@@ -1,6 +1,10 @@
 """Exercise the checks that run on contributions, independently of the installer."""
-from pathlib import Path
+import json
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 import yaml
 
@@ -41,3 +45,26 @@ class WindowsChecks(unittest.TestCase):
         self.assertIn("./installer/runner-tools.ps1 -FFmpegOnly", commands[:run])
         self.assertIn("./build.ps1 -TestsOnly", commands[:run])
         self.assertEqual(run, len(commands) - 1)
+
+
+class RuffChecks(unittest.TestCase):
+    def test_check_runs_in_windows_job(self):
+        source = (ROOT / ".github/workflows/checks.yml").read_text(encoding="utf-8")
+        steps = yaml.load(source, Loader=yaml.BaseLoader)["jobs"]["windows"]["steps"]
+        self.assertIn("python -m ruff check .", [step.get("run") for step in steps])
+
+    def test_directory_scan_checks_python_and_the_windowed_player(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "ruff.toml").write_bytes((ROOT / "ruff.toml").read_bytes())
+            files = ("reader_hook.py", "reader_widget.pyw")
+            for name in files:
+                (root / name).write_text("play(missing)\n", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-m", "ruff", "check", "--no-cache", "--output-format=json", "."],
+                cwd=root, capture_output=True, encoding="utf-8", check=False,
+            )
+            self.assertEqual(result.returncode, 1, result.stderr)
+            flagged = {Path(item["filename"]).name for item in json.loads(result.stdout)
+                       if item["code"] == "F821"}
+            self.assertEqual(flagged, set(files))

@@ -442,7 +442,10 @@ class SourceSelection(ControllerTest):
         self.assertEqual(str(restart.cget("cursor")), "hand2")
         header = table.grid_slaves(row=0, column=1)[0]
         control = self.button("Off")
-        center = lambda b: b.winfo_rootx() + b.winfo_width() / 2
+
+        def center(b):
+            return b.winfo_rootx() + b.winfo_width() / 2
+
         self.assertAlmostEqual(center(header), center(control), delta=1)
         self.assertLessEqual(abs(frame.winfo_rootx() + frame.winfo_width() -
                                  control.winfo_rootx() - control.winfo_width()), 8*k.scale)

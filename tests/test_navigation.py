@@ -58,8 +58,10 @@ class Navigation(unittest.IsolatedAsyncioTestCase):
 
                 def mci(row):
                     commands.append(row)
-                    if row.endswith(" length"): return "8000"
-                    if row.endswith(" position"): return "0"
+                    if row.endswith(" length"):
+                        return "8000"
+                    if row.endswith(" position"):
+                        return "0"
                     return ""
 
                 with patch.object(gui["reader_hook"], "mci", mci):
@@ -88,9 +90,12 @@ class Navigation(unittest.IsolatedAsyncioTestCase):
         commands = []
         def mci(row):
             commands.append(row)
-            if row.endswith(" length"): return "8000"
-            if row.endswith(" mode"): return "playing"
-            if row.endswith(" position"): return "0"
+            if row.endswith(" length"):
+                return "8000"
+            if row.endswith(" mode"):
+                return "playing"
+            if row.endswith(" position"):
+                return "0"
             return ""
         with tempfile.TemporaryDirectory() as folder, patch.object(gui["reader_hook"], "mci", mci):
             file = Path(folder) / "clip.mp3"
@@ -128,8 +133,10 @@ class Navigation(unittest.IsolatedAsyncioTestCase):
         sp=gui["Player"]()
         sp._state="playing"
         def mci(row):
-            if row.endswith(" position"): return "3500"
-            if row.endswith(" length"): return "8000"
+            if row.endswith(" position"):
+                return "3500"
+            if row.endswith(" length"):
+                return "8000"
             return ""
         with patch.object(gui["reader_hook"],"mci",mci):
             sp.jump_by(10)

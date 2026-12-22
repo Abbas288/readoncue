@@ -17,8 +17,10 @@ class Playlist(unittest.IsolatedAsyncioTestCase):
                 player.set_speed(speed)
                 modes = iter(("playing", "stopped"))
                 def mci(command):
-                    if command.endswith(" mode"): return next(modes)
-                    if command.endswith(" position"): return str(position)
+                    if command.endswith(" mode"):
+                        return next(modes)
+                    if command.endswith(" position"):
+                        return str(position)
                     return ""
 
                 with patch.object(hook, "mci", mci), patch.dict(gui, mp3_duration=lambda _: 10000), patch(

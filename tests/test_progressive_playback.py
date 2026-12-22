@@ -25,8 +25,10 @@ class ProgressivePlayback(unittest.TestCase):
 
         def mci(command):
             commands.append(command)
-            if command.endswith(" length"): return "8000"
-            if command.endswith(" position"): return "0"
+            if command.endswith(" length"):
+                return "8000"
+            if command.endswith(" position"):
+                return "0"
             return audio.mci(command)
 
         with tempfile.TemporaryDirectory() as root, patch.dict(gui, AUDIO_CACHE=Path(root)/"cache"), patch.multiple(
@@ -91,9 +93,12 @@ class ProgressivePlayback(unittest.TestCase):
             parts.append(text)
             file.write_bytes(bytes(60000))
         def mci(row):
-            if row.endswith(" length"): return "10000"
-            if row.endswith(" position"): return "3700"
-            if row.startswith("seek "): jump.append(row)
+            if row.endswith(" length"):
+                return "10000"
+            if row.endswith(" position"):
+                return "3700"
+            if row.startswith("seek "):
+                jump.append(row)
             return audio.mci(row)
         with tempfile.TemporaryDirectory() as root, patch.dict(gui, AUDIO_CACHE=Path(root)/"cache"), patch.multiple(
                 hook, TMP=Path(root), LOG_FILE=Path(root)/"test.log", synthesize=synthesis, mci=mci):

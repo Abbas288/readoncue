@@ -90,10 +90,12 @@ class Keyboard(unittest.TestCase):
             k.register_hotkey()
             try:
                 for _ in range(100):
-                    if k._hotkey_thread: break
+                    if k._hotkey_thread:
+                        break
                     time.sleep(.01)
                 self.assertIsNotNone(k._hotkey_thread)
                 self.assertTrue(u.PostThreadMessageW(k._hotkey_thread,0x0312,1,0))
                 self.assertTrue(k._hotkey_focus.wait(1))
             finally:
-                if k._hotkey_thread: u.PostThreadMessageW(k._hotkey_thread,0x0012,0,0)
+                if k._hotkey_thread:
+                    u.PostThreadMessageW(k._hotkey_thread,0x0012,0,0)

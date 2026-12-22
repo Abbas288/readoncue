@@ -119,8 +119,11 @@ class Selection(unittest.TestCase):
             k._claude_player=k.player=gui["Player"]()
             k.desktop_reader=Mock()
             k._claude_player._state,k._claude_player._source="playing","claude"
-            k._web_sources={}; k._web_requests={}; k._web_player=None
-            k.selected="claude"; k.sources={"claude":gui["Source"]("Terminal",root/"sample",1)}
+            k._web_sources={}
+            k._web_requests={}
+            k._web_player=None
+            k.selected="claude"
+            k.sources={"claude":gui["Source"]("Terminal",root/"sample",1)}
             k.refresh_sources=lambda:k.sources.update(k._web_sources)
             k.play_request=Mock()
             k.reset_autoplay=k.update_automation=k.save=k.redraw=Mock()

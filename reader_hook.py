@@ -465,9 +465,9 @@ async def synthesize(text, mp3):
         try:
             await asyncio.wait_for(session.write_clip(text, mp3), timeout=10 + len(text)/35)
             return
-        except (OSError, RuntimeError, TimeoutError):
+        except (OSError, RuntimeError, TimeoutError) as error:
             if not session.allow_edge:
-                raise RuntimeError('Local speech failed. Cloud fallback is off for this selection.')
+                raise RuntimeError('Local speech failed. Cloud fallback is off for this selection.') from error
             session.fallback = True
             await session.close()
     await edge_speech(text, mp3, session.edge_voice)

@@ -111,9 +111,12 @@ class LiveTempo(unittest.IsolatedAsyncioTestCase):
 
     def mci(self, command):
         self.commands.append(command)
-        if command.endswith(" length"): return "30000"
-        if command.endswith(" mode"): return "playing"
-        if command.endswith(" position"): return "3500"
+        if command.endswith(" length"):
+            return "30000"
+        if command.endswith(" mode"):
+            return "playing"
+        if command.endswith(" position"):
+            return "3500"
         return ""
 
     async def run_player(self):
