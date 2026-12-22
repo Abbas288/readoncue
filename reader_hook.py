@@ -197,6 +197,19 @@ def _inline_code(m, rules):
     return re.sub(r"^([\w-]+)\.(md|png|svg|py|pyw|sql|json|txt|pdf|html|docx|drawio)$", r"\1", content)
 
 
+def _strip_html(text):
+    parts = []
+    start = 0
+    while (opening := text.find("<!--", start)) != -1:
+        closing = text.find("-->", opening + 4)
+        if closing == -1:
+            break  # No later opener can have a closing delimiter either.
+        parts.append(HTML_TAG.sub(" ", text[start:opening]))
+        start = closing + 3
+    parts.append(HTML_TAG.sub(" ", text[start:]))
+    return " ".join(parts)
+
+
 def _is_table_separator(row):
     return "---" in row and re.fullmatch(r"[\s:|-]+", row) is not None
 
@@ -213,7 +226,7 @@ def prepare_response(text, language):
     """Strip Markdown, leaving numbers and abbreviations for the selected voice."""
     rules = SPEECH[language]
     text = re.sub(r"```.*?```", "\n\n" + rules["code_block"] + "\n\n", text, flags=re.S)
-    text = re.sub(r"<!--.*?-->|" + HTML_TAG.pattern, " ", text, flags=re.S)
+    text = _strip_html(text)
     rows = text.splitlines()
     output = []
     previous_prose = False

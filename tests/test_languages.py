@@ -29,6 +29,16 @@ class Markdown(unittest.TestCase):
     def test_incomplete_tag_preserves_text_without_retrying_whitespace(self):
         self.assert_fast_cleanup("<div" + " " * 768 + "x", "<div x.")
 
+    def test_unclosed_comments_keep_the_remaining_text_without_rescanning(self):
+        incomplete = "<!--x" * 6144
+        self.assert_fast_cleanup(incomplete, incomplete + ".")
+        self.assertEqual(hook.prepare_response("A<!--hide-->B <!--open <b>visible</b>", "en"),
+                         "A B <!--open visible.")
+
+    def test_html_comments_can_span_lines_and_separate_words(self):
+        text = "A<!--\n<b>hidden</b>\n-->B<!--next-->C"
+        self.assertEqual(hook.prepare_response(text, "en"), "A B C.")
+
     def test_html_cleanup_keeps_content_and_comparisons(self):
         for text, expected in (
             ("Read <b>this</b><br/>now", "Read this now."),
