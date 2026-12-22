@@ -1,0 +1,4 @@
+# Optional Codex user configuration for SonarQube Cloud (EU).
+[mcp_servers.sonarqube]
+url = "https://api.sonarcloud.io/mcp"
+scopes = ["mcp:tools:read"]

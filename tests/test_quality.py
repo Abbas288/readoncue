@@ -3,6 +3,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -68,3 +69,36 @@ class RuffChecks(unittest.TestCase):
             flagged = {Path(item["filename"]).name for item in json.loads(result.stdout)
                        if item["code"] == "F821"}
             self.assertEqual(flagged, set(files))
+
+
+class SonarChecks(unittest.TestCase):
+    def test_codex_requests_read_access_only(self):
+        config = tomllib.loads((ROOT / "tools/sonarqube.toml").read_text(encoding="utf-8"))
+        server = config["mcp_servers"]["sonarqube"]
+        self.assertEqual(server["url"], "https://api.sonarcloud.io/mcp")
+        self.assertEqual(server["scopes"], ["mcp:tools:read"])
+        self.assertNotIn("bearer_token_env_var", server)
+        self.assertNotIn("http_headers", server)
+
+    def test_scan_includes_windowed_player_and_separates_tests(self):
+        source = (ROOT / "sonar-project.properties").read_text(encoding="utf-8")
+        settings = dict(line.split("=", 1) for line in source.splitlines()
+                        if line and not line.startswith("#"))
+        self.assertEqual(settings["sonar.sources"], ".")
+        self.assertEqual(settings["sonar.tests"], "tests")
+        self.assertIn("tests/**", settings["sonar.exclusions"].split(","))
+        self.assertEqual(set(settings["sonar.python.file.suffixes"].split(",")), {"py", "pyw"})
+
+    def test_scan_token_stays_in_a_separate_main_branch_scan(self):
+        source = (ROOT / ".github/workflows/checks.yml").read_text(encoding="utf-8")
+        job = yaml.load(source, Loader=yaml.BaseLoader)["jobs"]["sonar"]
+        self.assertIn("github.event_name == 'push'", job["if"])
+        self.assertIn("github.ref == 'refs/heads/main'", job["if"])
+        self.assertNotIn("||", job["if"])
+        self.assertEqual(job["needs"], "windows")
+        checkout, scan = job["steps"]
+        self.assertEqual(checkout["with"]["fetch-depth"], "0")
+        self.assertEqual(checkout["with"]["persist-credentials"], "false")
+        self.assertRegex(scan["uses"], r"^SonarSource/sonarqube-scan-action@[a-f0-9]{40}$")
+        self.assertEqual(scan["env"]["SONAR_TOKEN"], "${{ secrets.SONAR_TOKEN }}")
+        self.assertEqual(source.count("secrets.SONAR_TOKEN"), 1)
