@@ -32,6 +32,15 @@ The local build is unsigned. Run `./tests/test_signing.ps1` after building to ex
 
 ## Tests
 
+The [Checks workflow](.github/workflows/checks.yml) runs on pull requests to `main` and pushes to `main`. It builds only the Windows helpers, leaving packaging and signing in the manual installer workflow.
+
+Run the workflow checks locally with the development dependencies.
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -B -m unittest discover -s tests -p test_quality.py
+```
+
 With the virtual environment activated, build the three helpers and run the test suite. Tests use synthetic text, mocked speech and hidden windows. The selection test uses an invisible WPF window and a private Windows message queue. It never registers global shortcuts. The pitch test uses FFmpeg to process a 440 Hz tone at all six speeds without playing it through the speakers.
 
 ```powershell
