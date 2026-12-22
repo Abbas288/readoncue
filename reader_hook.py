@@ -213,9 +213,10 @@ def prepare_response(text, language):
     previous_prose = False
     for i, row in enumerate(rows):
         s = row.strip()
-        prose = bool(s) and not re.match(r"^(?:[#>|]|[-*+]\s|\d+[.)]\s|[-=*_ ]{3,}$)", s)
+        prose = bool(s) and not re.match(r"[#>|]|[-*+]\s|\d+[.)]\s", s)
         continuation = prose and previous_prose
-        previous_prose = prose and not row.endswith(("  ", "\\"))
+        # A skipped row breaks the paragraph and cannot be continued.
+        previous_prose = False
         upcoming = rows[i + 1].strip() if i + 1 < len(rows) else ""
         if re.fullmatch(r"\|?[\s:|-]*-{3,}[\s:|-]*", s):
             continue                                       # Skip table separators.
@@ -225,6 +226,7 @@ def prepare_response(text, language):
             s = _table_row(s)
         if re.fullmatch(r"[-=*_ ]{3,}", s):
             continue
+        previous_prose = prose and not row.endswith(("  ", "\\"))
         s = re.sub(r"^#{1,6}\s*", "", s)
         s = re.sub(r"^[-*+]\s+", "", s)
         s = re.sub(r"^>\s?", "", s)

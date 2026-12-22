@@ -1,4 +1,6 @@
 import asyncio
+import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,6 +10,33 @@ from test_support import gui
 
 hook = gui["reader_hook"]
 AudioRequest = gui["AudioRequest"]
+
+
+class Markdown(unittest.TestCase):
+    def test_hook_saves_the_response_after_a_leading_separator(self):
+        for separator, greeting in (("--- | ---", "Hej"), (":---:", "Hello")):
+            with self.subTest(separator=separator), tempfile.TemporaryDirectory() as folder:
+                payload = {"cwd": "Example", "last_assistant_message": f"{separator}\n{greeting}"}
+                data = io.BytesIO(json.dumps(payload).encode())
+                with patch.object(hook.sys, "stdin", buffer=data), patch.object(
+                        hook.sys, "argv", ["reader_hook.py"]), patch.object(
+                        hook, "TEXT_DIR", Path(folder)), patch.object(hook.terminal, "current_tab", return_value=None):
+                    hook.main()
+                saved = (Path(folder) / "Example.txt").read_text(encoding="utf-8")
+                self.assertEqual(saved, greeting + ".\n")
+
+    def test_skipped_rows_break_paragraphs_but_wrapped_lines_still_join(self):
+        for language, words in (("sv", "Ett två"), ("en", "One two")):
+            for separator in ("--- | ---", ":---:", "| --- |", "***", "==="):
+                with self.subTest(language=language, separator=separator):
+                    lines = words.replace(" ", "\n")
+                    text = f"{lines}\n{separator}\n{lines}"
+                    self.assertEqual(hook.prepare_response(text, language), f"{words}.\n{words}.")
+
+    def test_lists_and_headings_stay_separate_from_wrapped_prose(self):
+        text = "First\n1) One\n2. Two\n- Three\n# Four\n> Five\nLast\nline"
+        self.assertEqual(hook.prepare_response(text, "en"),
+                         "First.\n1) One.\n2. Two.\nThree.\nFour.\nFive.\nLast line.")
 
 
 class Languages(unittest.TestCase):
