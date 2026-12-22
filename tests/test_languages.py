@@ -26,6 +26,19 @@ class Markdown(unittest.TestCase):
         line = "-" * 1024 + "x"
         self.assert_fast_cleanup("| Keep | this |\n" + line, "Keep: this.\n" + line + ".")
 
+    def test_incomplete_tag_preserves_text_without_retrying_whitespace(self):
+        self.assert_fast_cleanup("<div" + " " * 768 + "x", "<div x.")
+
+    def test_html_cleanup_keeps_content_and_comparisons(self):
+        for text, expected in (
+            ("Read <b>this</b><br/>now", "Read this now."),
+            ('See <ns:tag\n   data-a="1" />here', "See here."),
+            ('Before <span   class="x"\n  >after', "Before after."),
+            ("3 < 4 > 2", "3 < 4 > 2."),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(hook.prepare_response(text, "en"), expected)
+
     def test_only_table_delimiters_suppress_headers(self):
         for delimiter in ("| --- | :---: |", ":---\t| ---:", "---"):
             with self.subTest(delimiter=delimiter):

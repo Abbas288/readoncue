@@ -173,6 +173,8 @@ ABBREVIATIONS = {
     lang: re.compile(r"\b(?:" + "|".join(map(re.escape, rules["abbreviations"])) + r")(?!\w)", re.I)
     for lang, rules in SPEECH.items()
 }
+# Keep whitespace and attributes from backtracking into each other on an unfinished tag.
+HTML_TAG = re.compile(r"</?[A-Za-z][\w:-]*(?:\s++[^<>\n]*+\s*)?/?>")
 
 
 def detect_language(text):
@@ -211,7 +213,7 @@ def prepare_response(text, language):
     """Strip Markdown, leaving numbers and abbreviations for the selected voice."""
     rules = SPEECH[language]
     text = re.sub(r"```.*?```", "\n\n" + rules["code_block"] + "\n\n", text, flags=re.S)
-    text = re.sub(r"<!--.*?-->|</?[A-Za-z][\w:-]*(?:\s+[^<>\n]*)?\s*/?>", " ", text, flags=re.S)
+    text = re.sub(r"<!--.*?-->|" + HTML_TAG.pattern, " ", text, flags=re.S)
     rows = text.splitlines()
     output = []
     previous_prose = False
