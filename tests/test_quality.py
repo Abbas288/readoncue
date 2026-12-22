@@ -86,19 +86,28 @@ class SonarChecks(unittest.TestCase):
                         if line and not line.startswith("#"))
         self.assertEqual(settings["sonar.sources"], ".")
         self.assertEqual(settings["sonar.tests"], "tests")
+        self.assertEqual(settings["sonar.python.version"], "3.13")
         self.assertIn("tests/**", settings["sonar.exclusions"].split(","))
         self.assertEqual(set(settings["sonar.python.file.suffixes"].split(",")), {"py", "pyw"})
 
-    def test_scan_token_stays_in_a_separate_main_branch_scan(self):
+    def test_only_the_main_branch_scan_can_request_an_identity_token(self):
         source = (ROOT / ".github/workflows/checks.yml").read_text(encoding="utf-8")
         job = yaml.load(source, Loader=yaml.BaseLoader)["jobs"]["sonar"]
         self.assertIn("github.event_name == 'push'", job["if"])
         self.assertIn("github.ref == 'refs/heads/main'", job["if"])
+        self.assertIn("vars.SONAR_ENABLED == 'true'", job["if"])
         self.assertNotIn("||", job["if"])
         self.assertEqual(job["needs"], "windows")
-        checkout, scan = job["steps"]
+        self.assertEqual(job["permissions"], {"contents": "read", "id-token": "write"})
+        self.assertNotIn("secrets.", source)
+
+    def test_scan_uses_the_project_bound_to_the_repository(self):
+        source = (ROOT / ".github/workflows/checks.yml").read_text(encoding="utf-8")
+        checkout, auth, scan = yaml.load(source, Loader=yaml.BaseLoader)["jobs"]["sonar"]["steps"]
         self.assertEqual(checkout["with"]["fetch-depth"], "0")
         self.assertEqual(checkout["with"]["persist-credentials"], "false")
+        self.assertRegex(auth["uses"], r"^SonarSource/sonarqube-auth-action@[a-f0-9]{40}$")
         self.assertRegex(scan["uses"], r"^SonarSource/sonarqube-scan-action@[a-f0-9]{40}$")
-        self.assertEqual(scan["env"]["SONAR_TOKEN"], "${{ secrets.SONAR_TOKEN }}")
-        self.assertEqual(source.count("secrets.SONAR_TOKEN"), 1)
+        self.assertEqual(auth["id"], "auth")
+        self.assertIn("-Dsonar.organization=${{ steps.auth.outputs.organization }}", scan["with"]["args"])
+        self.assertIn("-Dsonar.projectKey=${{ steps.auth.outputs.project-key }}", scan["with"]["args"])

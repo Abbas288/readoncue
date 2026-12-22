@@ -61,9 +61,11 @@ For end-to-end testing, run the following after building the installer. The upgr
 
 The Windows checks run without SonarQube credentials. To enable the separate scan, import only this repository in [SonarQube Cloud](https://sonarcloud.io/), choose CI-based analysis and disable automatic analysis. This lets the scanner use [sonar-project.properties](sonar-project.properties), including the `.pyw` extension.
 
-In the repository's GitHub Actions settings, save the analysis token as the secret `SONAR_TOKEN`. Set the variables `SONAR_ORGANIZATION` and `SONAR_PROJECT_KEY` to the keys shown by SonarQube. The scan runs after the Windows checks on pushes to `main`. Pull requests never run the scan. Verify that `reader_widget.pyw` appears in the first analysis.
+Enable [secretless analysis for GitHub Actions](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/secretless-analysis) in the SonarQube organization's analysis settings. This applies to every linked project in that organization. In the GitHub repository's Actions settings, set the variable `SONAR_ENABLED` to `true`.
 
-To read the results in Codex, merge [the read-only MCP settings](tools/sonarqube.toml) into your user `~/.codex/config.toml`, then run `codex mcp login sonarqube --scopes mcp:tools:read`. Start a new Codex session and ask it to list SonarQube organizations and check the project's quality gate. This login uses your personal SonarQube permissions. Keep the CI token in GitHub only.
+Only the scan job requests a short-lived token for the linked project, after the Windows checks pass on a push to `main`. Pull requests run Windows checks without this permission. Verify that `reader_widget.pyw` appears in the first analysis.
+
+To read the results in Codex, merge [the read-only MCP settings](tools/sonarqube.toml) into your user `~/.codex/config.toml`, then run `codex mcp login sonarqube --scopes mcp:tools:read`. Start a new Codex session and ask it to list SonarQube organizations and check the project's quality gate. This login uses your personal SonarQube permissions.
 
 ## Reusing verified downloads
 

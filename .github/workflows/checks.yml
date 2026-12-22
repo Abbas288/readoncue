@@ -44,7 +44,10 @@ jobs:
     needs: windows
     if: >-
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-      vars.SONAR_ORGANIZATION != '' && vars.SONAR_PROJECT_KEY != ''
+      vars.SONAR_ENABLED == 'true'
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -52,12 +55,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Request a short-lived analysis token
+        id: auth
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
       - name: Analyze the tested commit
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
           args: >-
-            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
-            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+            -Dsonar.organization=${{ steps.auth.outputs.organization }}
+            -Dsonar.projectKey=${{ steps.auth.outputs.project-key }}
             -Dsonar.host.url=https://sonarcloud.io
