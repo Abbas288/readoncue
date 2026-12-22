@@ -2,7 +2,7 @@
 
 Select text and press **Ctrl+Alt+R** to hear it in Swedish or English on Windows 11. The compact player stays on top so you can pause, rewind or change speed without switching apps.
 
-**[Download Read on Cue for Windows 11 x64](https://github.com/Abbas288/readoncue/releases/latest/download/ReadOnCue-Setup.exe)** · [Release notes and checksums](https://github.com/Abbas288/readoncue/releases/latest) · [Code signing policy](SIGNING.md)
+**[Download Read on Cue for Windows 11 x64](https://github.com/Abbas288/readoncue/releases/latest/download/ReadOnCue-Setup.exe)** · [Website and demo](https://abbas288.github.io/readoncue/) · [Release notes and checksums](https://github.com/Abbas288/readoncue/releases/latest) · [Code signing policy](SIGNING.md)
 
 1. Run **ReadOnCue-Setup.exe** and click **Install**. Leave the extras unchecked to get started.
 2. Select a paragraph in an app such as Notepad and press **Ctrl+Alt+R**. Keep that app focused while the reader grabs the text.
