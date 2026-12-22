@@ -2,6 +2,7 @@ import asyncio
 import io
 import json
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
@@ -13,6 +14,27 @@ AudioRequest = gui["AudioRequest"]
 
 
 class Markdown(unittest.TestCase):
+    def assert_fast_cleanup(self, text, expected):
+        # Count only this thread's CPU time. Linear cleanup takes a few ms or less.
+        started = time.thread_time()
+        cleaned = hook.prepare_response(text, "en")
+        elapsed = time.thread_time() - started
+        self.assertEqual(cleaned, expected)
+        self.assertLess(elapsed, 0.2, f"Slow cleanup for {len(text)} characters")
+
+    def test_long_dashes_are_checked_once_even_after_a_table_row(self):
+        line = "-" * 1024 + "x"
+        self.assert_fast_cleanup("| Keep | this |\n" + line, "Keep: this.\n" + line + ".")
+
+    def test_only_table_delimiters_suppress_headers(self):
+        for delimiter in ("| --- | :---: |", ":---\t| ---:", "---"):
+            with self.subTest(delimiter=delimiter):
+                text = f"| Name | Value |\n{delimiter}\n| A | B |"
+                self.assertEqual(hook.prepare_response(text, "en"), "A: B.")
+        for line in ("-- | --", "- - - | :", "---x", "a---", "12---34"):
+            with self.subTest(line=line):
+                self.assertEqual(hook.prepare_response("| Keep |\n" + line, "en").splitlines()[0], "Keep.")
+
     def test_hook_saves_the_response_after_a_leading_separator(self):
         for separator, greeting in (("--- | ---", "Hej"), (":---:", "Hello")):
             with self.subTest(separator=separator), tempfile.TemporaryDirectory() as folder:

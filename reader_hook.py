@@ -195,6 +195,10 @@ def _inline_code(m, rules):
     return re.sub(r"^([\w-]+)\.(md|png|svg|py|pyw|sql|json|txt|pdf|html|docx|drawio)$", r"\1", content)
 
 
+def _is_table_separator(row):
+    return "---" in row and re.fullmatch(r"[\s:|-]+", row) is not None
+
+
 def _table_row(row):
     cells = [c.strip() for c in row.strip().strip("|").split("|")]
     cells = [c for c in cells if c and c not in ("–", "-")]
@@ -217,11 +221,10 @@ def prepare_response(text, language):
         continuation = prose and previous_prose
         # A skipped row breaks the paragraph and cannot be continued.
         previous_prose = False
-        upcoming = rows[i + 1].strip() if i + 1 < len(rows) else ""
-        if re.fullmatch(r"\|?[\s:|-]*-{3,}[\s:|-]*", s):
+        if _is_table_separator(s):
             continue                                       # Skip table separators.
         if s.startswith("|"):
-            if re.fullmatch(r"\|?[\s:|-]*-{3,}[\s:|-]*", upcoming):
+            if i + 1 < len(rows) and _is_table_separator(rows[i + 1]):
                 continue                                   # Skip the header row.
             s = _table_row(s)
         if re.fullmatch(r"[-=*_ ]{3,}", s):
