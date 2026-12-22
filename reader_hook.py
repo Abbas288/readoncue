@@ -175,6 +175,9 @@ ABBREVIATIONS = {
 }
 # Keep whitespace and attributes from backtracking into each other on an unfinished tag.
 HTML_TAG = re.compile(r"</?[A-Za-z][\w:-]*(?:\s++[^<>\n]*+\s*)?/?>")
+# Consume incomplete labels and destinations too, so later '[' characters
+# don't restart the same search. Only a closing ')' makes a link speakable.
+MARKDOWN_LINK = re.compile(r"!?\[(?P<label>[^\]]+)(?:\]\([^)]+(?P<closed>\)|\Z))?")
 
 
 def detect_language(text):
@@ -255,7 +258,7 @@ def prepare_response(text, language):
     text = "\n".join(output)
 
     text = re.sub(r"`([^`\n]+)`", lambda m: _inline_code(m, rules), text)
-    text = re.sub(r"!?\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    text = MARKDOWN_LINK.sub(lambda m: m["label"] if m["closed"] else m[0], text)
     text = re.sub(r"https?://\S+", " ", text)
     text = re.sub(r"[A-Za-z]:\\\S+", " ", text)
     text = re.sub(r"(?<=\d)(?:\*|[ \t]+\*[ \t]+)(?=\d)", " × ", text)

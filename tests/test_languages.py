@@ -39,6 +39,22 @@ class Markdown(unittest.TestCase):
         text = "A<!--\n<b>hidden</b>\n-->B<!--next-->C"
         self.assertEqual(hook.prepare_response(text, "en"), "A B C.")
 
+    def test_incomplete_link_labels_and_destinations_are_scanned_once(self):
+        for text in ("[" * 16384 + "x", "[a](x" * 12288):
+            with self.subTest(prefix=text[:12]):
+                self.assert_fast_cleanup(text, text + ".")
+
+    def test_links_keep_labels_and_leave_incomplete_markup_intact(self):
+        for text, expected in (
+            ("Use ![alternative](picture.png) or [a link](example)", "Use alternative or a link."),
+            ("[first] and [second](url)", "[first] and second."),
+            ("[A](one)[B](two) [C](unfinished", "AB [C](unfinished."),
+            ("[empty]() or [](empty)", "[empty]() or [](empty)."),
+            ("[name](a file) after", "name after."),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(hook.prepare_response(text, "en"), expected)
+
     def test_html_cleanup_keeps_content_and_comparisons(self):
         for text, expected in (
             ("Read <b>this</b><br/>now", "Read this now."),
