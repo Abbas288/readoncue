@@ -1,40 +1,47 @@
-# Read on Cue
+<h1 align="center">Read on Cue</h1>
 
-Select text and press **Ctrl+Alt+R** to hear it in Swedish or English on Windows 11. The compact player stays on top so you can pause, rewind or change speed without switching apps.
+<p align="center">Listen to selected text offline in English or Swedish.</p>
 
-**[Download Read on Cue for Windows 11 x64](https://github.com/Abbas288/readoncue/releases/latest/download/ReadOnCue-Setup.exe)** · [Website and demo](https://abbas288.github.io/readoncue/) · [Release notes and checksums](https://github.com/Abbas288/readoncue/releases/latest) · [Code signing policy](SIGNING.md)
+<p align="center">
+  <strong><a href="https://github.com/Abbas288/readoncue/releases/latest/download/ReadOnCue-Setup.exe">Download for Windows 11 x64</a></strong>
+  &nbsp;·&nbsp; <a href="https://abbas288.github.io/readoncue/media/demo.mp4">Watch the 17-second demo</a>
+  &nbsp;·&nbsp; <a href="https://abbas288.github.io/readoncue/">Try the voices</a>
+  <br>
+  <sub><a href="SIGNING.md">Unsigned installer</a> · <a href="https://github.com/Abbas288/readoncue/releases/latest">Release notes &amp; checksum</a></sub>
+</p>
 
-1. Run **ReadOnCue-Setup.exe** and click **Install**. Leave the extras unchecked to get started.
-2. Select a paragraph in an app such as Notepad and press **Ctrl+Alt+R**. Keep that app focused while the reader grabs the text.
+<p align="center">
+  <a href="https://abbas288.github.io/readoncue/media/demo.mp4">
+    <img src="docs/media/preview.webp" width="640" alt="Watch Read on Cue play a selected paragraph with its compact Windows player">
+  </a>
+</p>
 
-Setup downloads and verifies about 188 MB for both voices and the audio tools, adds the player to Start and opens it. If the Microsoft Visual C++ runtime is missing, Windows may ask for permission to install it. The installer is unsigned.
+## Quick start
 
-You can read selections offline. No Claude account, browser extension, API key or separate Python installation is required.
+1. Run **ReadOnCue-Setup.exe**. Setup downloads both voices and audio tools (~188 MB). Leave the extras unchecked to get started.
+2. Select text in an app such as Notepad. Keep it focused and press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd>.
 
-## Using the player
+Desktop selections and pasted text stay on your PC. No account or API key required.
 
-- **Pause and resume** with Play or Space. Right-click Play and scroll over the speed wheel to change speed without changing pitch. Click the center to reset to 1×.
-- **Skip ten seconds** by scrolling over the main Play button. Drag the timeline to seek.
-- **Switch sources** by hovering over the arrow or clicking it to cycle. Use **Auto**, **SV** or **EN** in the playback menu to choose the language.
-- **If the shortcut is busy**, try **Ctrl+Alt+Shift+R**. Press **F1** in the player to see which shortcut is active.
-- **If an app cannot share its selection**, copy the text and press **Ctrl+Alt+U** followed by **Ctrl+V**. This works with copied text from editors that do not support Windows UI Automation.
+## Player controls
 
-The interface is in English. See the [player guide](GUIDE.md) for all shortcuts, audio controls and privacy details.
+| Action | In the player |
+| --- | --- |
+| Pause or resume | <kbd>Space</kbd> |
+| Skip 10 seconds | <kbd>←</kbd> / <kbd>→</kbd> or scroll over **Play** |
+| Speed (0.75×–2×) | <kbd>−</kbd> / <kbd>+</kbd> · <kbd>0</kbd> resets to 1× |
+| Language | <kbd>A</kbd> Auto · <kbd>S</kbd> Swedish · <kbd>E</kbd> English |
+| Pick a source | Hover over the arrow or click to cycle |
+
+Right-click **Play** to seek or scroll the speed wheel. Pitch stays the same.
+
+**Shortcut busy?** Try <kbd>Ctrl+Alt+Shift+R</kbd>. Press <kbd>F1</kbd> in the player for help.
+
+**Can’t read a selection?** Copy it, press <kbd>Ctrl+Alt+U</kbd>, then <kbd>Ctrl+V</kbd>.
 
 ## Optional integrations
 
-You can select these during installation or run Setup again later.
+- **Edge & Chrome** — Right-click selected text and choose **Read selection**. Microsoft speech is off by default.
+- **Claude Code** — Read locally saved responses. If local speech fails, text goes to Microsoft, including during prefetch.
 
-**Claude Code** adds a Stop hook to your user settings, with a backup before editing an existing file. Restart Claude Code in Windows Terminal, finish a prompt and pick the tab in the player. Answers are saved locally as plain text. If local speech fails, Claude responses can fall back to Microsoft speech, including for sources you choose to prefetch.
-
-**The Edge and Chrome extension** adds a right-click action for selected text. Setup opens the extension folder. Open `edge://extensions` or `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select that folder. Browser selections use local speech unless you turn on Microsoft fallback in the extension.
-
-## Updates and removal
-
-Quit the player and run the [latest installer](https://github.com/Abbas288/readoncue/releases/latest). Read on Cue reuses the existing installation and data folders. If you use the unpacked browser extension, reload it after upgrading.
-
-To remove the player, open **Settings → Apps → Installed apps** and look for **Read on Cue**. Saved responses and preferences stay on your PC. Remove a manually loaded browser extension in the browser.
-
-[Build and test from source](BUILD.md) · [Privacy](SIGNING.md#privacy) · [MIT license](LICENSE) · [Third-party components](installer/components.txt)
-
-This is an independent community project.
+[Player guide](GUIDE.md) · [Setup & updates](GUIDE.md#changing-an-installation) · [Privacy](SIGNING.md#privacy) · [Build & test](BUILD.md) · [MIT license](LICENSE) · [Third-party components](installer/components.txt)

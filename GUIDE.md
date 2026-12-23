@@ -41,11 +41,15 @@ The optional Claude Code Stop hook reads the latest answer and may read the sess
 
 ## Changing an installation
 
-Quit the player and run Setup again to add or remove integrations or change sign-in behavior. Setup reuses installed voice files if their checksums match. For an [offline installation](BUILD.md#reusing-verified-downloads), keep the verified downloads next to the installer.
+**Install or update.** Download [the latest installer](https://github.com/Abbas288/readoncue/releases/latest). Quit the player before updating. Setup adds Read on Cue to Start and opens it. Windows may ask to install the Microsoft Visual C++ runtime. The interface is in English.
 
-The optional Claude Code integration adds a Stop command to `%USERPROFILE%\.claude\settings.json`. Before changing an existing file, it keeps a sibling `settings.json.reader-*.bak` backup. Setup leaves previous Python hooks in place to avoid duplicate responses. If you have a manual installation, keep its Python environment until you remove the manual command.
+**Change options.** Rerun Setup with the player closed to add or remove integrations or change sign-in behavior. Setup reuses installed voice files if their checksums match. For an [offline installation](BUILD.md#reusing-verified-downloads), keep the verified downloads next to the installer.
 
-The optional browser host preserves an existing registration. To remove the browser menu itself, also remove the unpacked extension from Edge or Chrome.
+**Claude Code.** Select the integration in Setup, restart Claude Code in Windows Terminal and pick its tab in the player after a response. Setup adds a Stop command to `%USERPROFILE%\.claude\settings.json`. Before changing an existing file, it keeps a sibling `settings.json.reader-*.bak` backup. Setup leaves previous Python hooks in place to avoid duplicate responses. If you have a manual installation, keep its Python environment until you remove the manual command.
+
+**Edge or Chrome.** Select the extension in Setup. Open `edge://extensions` or `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder Setup opened. Reload the extension after an update. The browser host preserves an existing registration.
+
+**Uninstall.** Open **Settings → Apps → Installed apps** and remove **Read on Cue**. Saved responses and preferences stay on your PC. Remove the unpacked extension separately in the browser.
 
 ## Keyboard controls
 
