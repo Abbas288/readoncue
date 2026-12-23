@@ -12,13 +12,6 @@ if ($file.Name -cne 'ReadOnCue-Setup.exe' -or
     throw 'Unexpected installer name, product or version.'
 }
 
-$signature = Get-AuthenticodeSignature -LiteralPath $file.FullName
-if ($signature.Status -ne 'Valid' -or $signature.SignatureType -ne 'Authenticode') {
-    throw "Invalid Authenticode signature ($($signature.Status))."
-}
-$subject = $signature.SignerCertificate.GetNameInfo('SimpleName', $false)
-if ($subject -cne $Publisher) { throw "Unexpected publisher '$subject'." }
-if (!$signature.TimeStamperCertificate) { throw 'Missing signature timestamp.' }
-
-$hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-"$hash  $($file.Name)"
+. (Join-Path $PSScriptRoot 'signature-policy.ps1')
+$signature = Microsoft.PowerShell.Security\Get-AuthenticodeSignature -LiteralPath $file.FullName
+Get-VerifiedInstallerChecksum -File $file -Signature $signature -Publisher $Publisher
