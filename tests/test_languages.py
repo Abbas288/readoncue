@@ -107,6 +107,12 @@ class Markdown(unittest.TestCase):
 
 
 class Languages(unittest.TestCase):
+    def test_numeric_comparisons_stay_on_their_own_line(self):
+        sample = "10\n< 2 <=\n30\n40\u00a0>=3>2*1<7<=8"
+        self.assertEqual(hook.spoken_words(sample, "en"),
+                         "10\n< 2 <=\n30\n40 at least 3 greater than 2 times 1 less than 7 at most 8")
+        self.assertEqual(hook.spoken_words("x < 3 <= 5 > y", "sv"), "x < 3 högst 5 > y")
+
     def test_raw_multiplication_accepts_asymmetric_spacing_between_digits_only(self):
         sample = "12\u00a0*3*\u202f4\t * 5*6 *x 7*\n8"
         self.assertEqual(hook.spoken_words(sample, "sv"), "12 gånger 3 gånger 4 gånger 5 gånger 6 *x 7*\n8")
