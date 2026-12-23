@@ -5,6 +5,7 @@ import sys
 import tempfile
 import tomllib
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import yaml
@@ -42,7 +43,7 @@ class WindowsChecks(unittest.TestCase):
         # runner-tools sets PATH in the current PowerShell process only.
         script = next(s["run"] for s in steps if "tests/run_hidden.py" in s.get("run", ""))
         commands = [line.strip() for line in script.splitlines()]
-        run = commands.index("python -B tests/run_hidden.py")
+        run = commands.index("python -B -m coverage run tests/run_hidden.py")
         self.assertIn("./installer/runner-tools.ps1 -FFmpegOnly", commands[:run])
         self.assertIn("./build.ps1 -TestsOnly", commands[:run])
         self.assertEqual(run, len(commands) - 1)
@@ -72,6 +73,40 @@ class RuffChecks(unittest.TestCase):
 
 
 class SonarChecks(unittest.TestCase):
+    def test_windows_coverage_uses_portable_paths_for_both_entry_points(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / ".coveragerc").write_bytes((ROOT / ".coveragerc").read_bytes())
+            (root / "reader_hook.py").write_text("value = 1\n", encoding="utf-8")
+            (root / "reader_widget.pyw").write_text("value = 2\n", encoding="utf-8")
+            (root / "tests").mkdir()
+            (root / "tests/run_hidden.py").write_text(
+                'import runpy\nrunpy.run_path("reader_widget.pyw")\nrunpy.run_path("reader_hook.py")\n',
+                encoding="utf-8")
+            for args in (["run", "tests/run_hidden.py"], ["xml"]):
+                subprocess.run([sys.executable, "-B", "-m", "coverage", *args],
+                               cwd=root, check=True, stdout=subprocess.PIPE)
+            report = ET.parse(root / "build/coverage.xml")
+            self.assertEqual({Path(s.text or ".") for s in report.findall("sources/source")}, {Path(".")})
+            measured = {item.get("filename"): item.get("line-rate") for item in report.iter("class")}
+            self.assertEqual(measured, {"reader_hook.py": "1", "reader_widget.pyw": "1"})
+
+    def test_sonar_receives_only_the_current_windows_report(self):
+        source = (ROOT / ".github/workflows/checks.yml").read_text(encoding="utf-8")
+        jobs = yaml.load(source, Loader=yaml.BaseLoader)["jobs"]
+        runner, report, upload = jobs["windows"]["steps"][-3:]
+        self.assertIn("coverage run tests/run_hidden.py", runner["run"])
+        self.assertEqual(report["run"], "python -m coverage xml")
+        self.assertEqual(upload["if"], jobs["sonar"]["if"])
+        self.assertRegex(upload["uses"], r"^actions/upload-artifact@[a-f0-9]{40}$")
+        self.assertEqual(upload["with"]["if-no-files-found"], "error")
+        self.assertEqual(upload["with"]["path"], "build/coverage.xml")
+        download = jobs["sonar"]["steps"][1]
+        self.assertRegex(download["uses"], r"^actions/download-artifact@[a-f0-9]{40}$")
+        self.assertEqual(download["with"], {"name": upload["with"]["name"], "path": "build"})
+        settings = (ROOT / "sonar-project.properties").read_text(encoding="utf-8")
+        self.assertIn("sonar.python.coverage.reportPaths=build/coverage.xml", settings.splitlines())
+
     def test_codex_requests_read_access_only(self):
         config = tomllib.loads((ROOT / "tools/sonarqube.toml").read_text(encoding="utf-8"))
         server = config["mcp_servers"]["sonarqube"]
@@ -103,7 +138,7 @@ class SonarChecks(unittest.TestCase):
 
     def test_scan_uses_the_project_bound_to_the_repository(self):
         source = (ROOT / ".github/workflows/checks.yml").read_text(encoding="utf-8")
-        checkout, auth, scan = yaml.load(source, Loader=yaml.BaseLoader)["jobs"]["sonar"]["steps"]
+        checkout, _, auth, scan = yaml.load(source, Loader=yaml.BaseLoader)["jobs"]["sonar"]["steps"]
         self.assertEqual(checkout["with"]["fetch-depth"], "0")
         self.assertEqual(checkout["with"]["persist-credentials"], "false")
         self.assertRegex(auth["uses"], r"^SonarSource/sonarqube-auth-action@[a-f0-9]{40}$")

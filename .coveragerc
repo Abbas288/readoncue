@@ -1,0 +1,12 @@
+[run]
+source = .
+relative_files = True
+data_file = build/.coverage
+omit =
+    tests/*
+    build/*
+    dist/*
+    .venv/*
+
+[xml]
+output = build/coverage.xml

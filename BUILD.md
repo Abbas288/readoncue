@@ -46,8 +46,11 @@ With the virtual environment activated, build the three helpers and run the test
 
 ```powershell
 .\build.ps1 -TestsOnly
-python -B tests/run_hidden.py
+python -B -m coverage run tests/run_hidden.py
+python -m coverage xml
 ```
+
+The report is saved to `build/coverage.xml`. Only SonarQube-enabled pushes to `main` upload it for analysis.
 
 For end-to-end testing, run the following after building the installer. The upgrade checks use temporary paths without changing Windows registration. Both installation runs use a fresh temporary profile in `build`, synthesize test sentences in both languages and uninstall. The test build disables user shortcuts, Windows registration and automatic launch. The integration run exercises the packaged hook against synthetic settings.
 
