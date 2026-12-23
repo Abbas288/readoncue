@@ -45,8 +45,31 @@ class WindowsChecks(unittest.TestCase):
         commands = [line.strip() for line in script.splitlines()]
         run = commands.index("python -B -m coverage run tests/run_hidden.py")
         self.assertIn("./installer/runner-tools.ps1 -FFmpegOnly", commands[:run])
-        self.assertIn("./build.ps1 -TestsOnly", commands[:run])
+        self.assertIn("./tests/test_build.ps1", commands[:run])
         self.assertEqual(run, len(commands) - 1)
+
+    def test_build_coverage_distinguishes_hit_and_skipped_lines(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ("tests", "installer", "build"):
+                (root / name).mkdir()
+            script = root / "tests/test_build.ps1"
+            script.write_bytes((ROOT / "tests/test_build.ps1").read_bytes())
+            (root / "build.ps1").write_text(
+                'param([switch]$TestsOnly)\nif ($TestsOnly) { return }\nthrow "Unexpected packaging"\n',
+                encoding="utf-8")
+            (root / "installer/signature-policy.ps1").write_text(
+                '$n = 1\nif ($n -eq 0) {\n    throw "Not executed"\n}\n', encoding="utf-8")
+            (root / "tests/test_signature_policy.ps1").write_text(
+                '. "$PSScriptRoot/../installer/signature-policy.ps1"\n', encoding="utf-8")
+            subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-File", str(script)],
+                           cwd=root, check=True, timeout=20)
+            report = ET.parse(root / "build/powershell-coverage.xml")
+            lines = {(file.get("path"), line.get("lineNumber")): line.get("covered")
+                     for file in report.iter("file") for line in file.iter("lineToCover")}
+            for file in ("build.ps1", "installer/signature-policy.ps1"):
+                self.assertEqual(lines[file, "2"], "true")
+                self.assertEqual(lines[file, "3"], "false")
 
 
 class RuffChecks(unittest.TestCase):
@@ -102,12 +125,14 @@ class SonarChecks(unittest.TestCase):
         self.assertEqual(upload["if"], jobs["sonar"]["if"])
         self.assertRegex(upload["uses"], r"^actions/upload-artifact@[a-f0-9]{40}$")
         self.assertEqual(upload["with"]["if-no-files-found"], "error")
-        self.assertEqual(upload["with"]["path"], "build/coverage.xml")
+        self.assertEqual(upload["with"]["path"].splitlines(),
+                         ["build/coverage.xml", "build/powershell-coverage.xml"])
         download = jobs["sonar"]["steps"][1]
         self.assertRegex(download["uses"], r"^actions/download-artifact@[a-f0-9]{40}$")
         self.assertEqual(download["with"], {"name": upload["with"]["name"], "path": "build"})
         settings = (ROOT / "sonar-project.properties").read_text(encoding="utf-8")
         self.assertIn("sonar.python.coverage.reportPaths=build/coverage.xml", settings.splitlines())
+        self.assertIn("sonar.coverageReportPaths=build/powershell-coverage.xml", settings.splitlines())
 
     def test_codex_requests_read_access_only(self):
         config = tomllib.loads((ROOT / "tools/sonarqube.toml").read_text(encoding="utf-8"))

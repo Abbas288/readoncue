@@ -1,0 +1,35 @@
+#requires -Version 7.0
+using namespace System.Management.Automation.Language
+
+# Measure only executable statements in the build and policy scripts under test.
+$ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot
+$probes = @{}
+try {
+    foreach ($name in 'build.ps1', 'installer/signature-policy.ps1') {
+        $path = Join-Path $root $name
+        $ast = (Get-Command -Name $path).ScriptBlock.Ast
+        $commands = $ast.FindAll({ param($node) $node -is [CommandBaseAst] }, $true)
+        $lines = $commands.Extent.StartLineNumber | Sort-Object -Unique
+        $probes[$name] = Set-PSBreakpoint -Script $path -Line $lines -Action { continue }
+    }
+
+    & "$root/build.ps1" -TestsOnly
+    & "$PSScriptRoot/test_signature_policy.ps1"
+
+    $report = [xml]'<coverage version="1"/>'
+    foreach ($name in $probes.Keys) {
+        $file = $report.CreateElement('file')
+        $file.SetAttribute('path', $name)
+        foreach ($probe in $probes[$name]) {
+            $line = $report.CreateElement('lineToCover')
+            $line.SetAttribute('lineNumber', [string]$probe.Line)
+            $line.SetAttribute('covered', [Xml.XmlConvert]::ToString($probe.HitCount -gt 0))
+            $null = $file.AppendChild($line)
+        }
+        $null = $report.DocumentElement.AppendChild($file)
+    }
+    $report.Save((Join-Path $root 'build/powershell-coverage.xml'))
+} finally {
+    foreach ($points in $probes.Values) { Remove-PSBreakpoint -Breakpoint $points }
+}

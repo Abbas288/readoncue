@@ -37,7 +37,7 @@ jobs:
         shell: pwsh
         run: |
           ./installer/runner-tools.ps1 -FFmpegOnly
-          ./build.ps1 -TestsOnly
+          ./tests/test_build.ps1
           python -B -m coverage run tests/run_hidden.py
       - name: Export Windows coverage
         run: python -m coverage xml
@@ -48,7 +48,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-coverage
-          path: build/coverage.xml
+          path: |
+            build/coverage.xml
+            build/powershell-coverage.xml
           if-no-files-found: error
           retention-days: 1
 

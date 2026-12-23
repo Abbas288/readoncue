@@ -45,12 +45,12 @@ python -B -m unittest discover -s tests -p test_quality.py
 With the virtual environment activated, build the three helpers and run the test suite. Tests use synthetic text, mocked speech and hidden windows. The selection test uses an invisible WPF window and a private Windows message queue. It never registers global shortcuts. The pitch test uses FFmpeg to process a 440 Hz tone at all six speeds without playing it through the speakers.
 
 ```powershell
-.\build.ps1 -TestsOnly
+.\tests\test_build.ps1
 python -B -m coverage run tests/run_hidden.py
 python -m coverage xml
 ```
 
-The report is saved to `build/coverage.xml`. Only SonarQube-enabled pushes to `main` upload it for analysis.
+The build check compiles the helpers and exercises the signing policy with synthetic signatures. Only SonarQube-enabled pushes to `main` upload the Python and PowerShell coverage reports from `build/`.
 
 For end-to-end testing, run the following after building the installer. The upgrade checks use temporary paths without changing Windows registration. Both installation runs use a fresh temporary profile in `build`, synthesize test sentences in both languages and uninstall. The test build disables user shortcuts, Windows registration and automatic launch. The integration run exercises the packaged hook against synthetic settings.
 
