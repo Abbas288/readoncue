@@ -2517,23 +2517,29 @@ class Controller:
             return button
 
         restart = source_actions = remove = None
+        tool_rows = []
 
         def build_tools():
             nonlocal restart, source_actions
+
+            def tool_row(pady=0, **options):
+                row = tk.Frame(frame, **options)
+                row.pack(fill="x", pady=pady)
+                tool_rows.append(row)
+                return row
+
             for name in ("Name", "Paste", "Folder", "Corner", "Help", "Quit", "Restart", "Remove selection"):
                 icons[name] = tk.PhotoImage(master=menu, data=menu_icon_data(name, self.scale*1.14, fg),
                                             format="png")
-            tk.Frame(frame, bg=edge, height=1).pack(fill="x", pady=2)
-            source_actions = tk.Frame(frame, bg=bg)
-            source_actions.pack(fill="x")
+            tool_row(bg=edge, height=1, pady=2)
+            source_actions = tool_row(bg=bg)
             restart = menu_button(source_actions, "Restart", lambda: self.play_pause(from_start=True),
                                   "Restart latest response", 0)
             autoplay = menu_button(source_actions, "Autoplay", self.toggle_autoplay,
                                    "Disable autoplay" if self.autoplay else "Enable autoplay", 2)
             autoplay.configure(image=icons["on" if self.autoplay else "off"], compound="right", padx=icon_margin)
-            tk.Frame(frame, bg=edge, height=1).pack(fill="x", pady=icon_margin)
-            tools = tk.Frame(frame, bg=bg)
-            tools.pack(fill="x", pady=icon_margin)
+            tool_row(bg=edge, height=1, pady=icon_margin)
+            tools = tool_row(bg=bg, pady=icon_margin)
             for i, (label, command, tips) in enumerate((
                     ("Name", self.toggle_size, "Show source name" if self.compact else "Hide source name"),
                     ("Paste", self.paste_selection, "Read clipboard locally · Ctrl+V"),
@@ -2559,9 +2565,9 @@ class Controller:
                 focus = menu.focus_displayof()
                 if focus is not None and focus not in source_buttons.values() and focus not in controls.values():
                     more.focus_set()
-                for row in frame.winfo_children():
-                    if row is not table:
-                        row.destroy()
+                for row in tool_rows:
+                    row.destroy()
+                tool_rows.clear()
                 remove = None
             refresh_list(False)
             self.place_popup(menu)

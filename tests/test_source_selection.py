@@ -537,6 +537,20 @@ class SourceSelection(ControllerTest):
                     toggle.invoke()
         self.assertFalse(self.error)
 
+    def test_collapsing_tools_only_removes_rows_owned_by_the_panel(self):
+        frame = self.k.menu.winfo_children()[0]
+        table = frame.winfo_children()[0]
+        toggle = table.grid_slaves(row=0, column=0)[0]
+        toggle.invoke()
+        status = tk.Label(frame, text="Reading")
+        status.pack()
+        toggle.invoke()
+        self.assertEqual(frame.winfo_children(), [table, status])
+        toggle.invoke()
+        toggle.invoke()
+        self.assertEqual(frame.winfo_children(), [table, status])
+        self.assertFalse(self.error)
+
     def test_tools_toggle_in_place_without_losing_source_or_keyboard_focus(self):
         k = self.k
         k.close_menu(k.menu)
