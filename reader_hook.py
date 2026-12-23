@@ -261,7 +261,8 @@ def prepare_response(text, language):
     text = MARKDOWN_LINK.sub(lambda m: m["label"] if m["closed"] else m[0], text)
     text = re.sub(r"https?://\S+", " ", text)
     text = re.sub(r"[A-Za-z]:\\\S+", " ", text)
-    text = re.sub(r"(?<=\d)(?:\*|[ \t]+\*[ \t]+)(?=\d)", " × ", text)
+    # Match balanced spacing before Markdown can turn "2 * 3 * 4" into emphasis.
+    text = re.sub(r"(\d)(?:\*|[^\S\r\n]++\*[^\S\r\n]++)(?=\d)", r"\1 × ", text)
     text = re.sub(r"\*{1,3}([^*\n]+)\*{1,3}", r"\1", text)
     text = text.replace("**", "").replace("`", "")
     text = re.sub(r"[\U0001F000-\U0001FAFF☀-➿]", "", text)

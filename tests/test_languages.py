@@ -14,6 +14,12 @@ AudioRequest = gui["AudioRequest"]
 
 
 class Markdown(unittest.TestCase):
+    def test_numeric_stars_survive_markdown_and_voice_changes(self):
+        stored = hook.prepare_response("12\u00a0*\u00a03\u202f*\u202f4*5 and 6 *items*.", "sv")
+        self.assertEqual(stored, "12 × 3 × 4 × 5 and 6 items.")
+        self.assertEqual(hook.spoken_words(stored, "en"), "12 times 3 times 4 times 5 and 6 items.")
+        self.assertEqual(hook.prepare_response("1 *2* and 3*4", "en"), "1 2 and 3 × 4.")
+
     def assert_fast_cleanup(self, text, expected):
         # Count only this thread's CPU time. Linear cleanup takes a few ms or less.
         started = time.thread_time()
