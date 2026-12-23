@@ -8,7 +8,7 @@ AppPublisher=Abbas288
 AppPublisherURL=https://github.com/Abbas288/readoncue
 AppVersion={#AppVersion}
 VersionInfoVersion={#AppVersion}
-SetupIconFile=..\ReadOnCue.ico
+SetupIconFile=..\src\ReadOnCue.ico
 UninstallDisplayIcon={app}\app\ReadOnCue.exe
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -59,9 +59,9 @@ Source: "..\LICENSE"; DestDir: "{app}\app"; Flags: ignoreversion
 Source: "components.txt"; DestDir: "{app}\app"; Flags: ignoreversion
 Source: "..\build\notices.txt"; DestDir: "{app}\app"; Flags: ignoreversion
 Source: "..\build\edge_tts-7.4.2.tar.gz"; DestDir: "{app}\app"; Flags: ignoreversion
-Source: "..\TerminalBridge.exe"; DestDir: "{app}\app"; Tasks: claude; Flags: ignoreversion
+Source: "..\build\bin\TerminalBridge.exe"; DestDir: "{app}\app"; Tasks: claude; Flags: ignoreversion
 Source: "..\dist\ReaderHook\*"; DestDir: "{app}\app\hook"; Tasks: claude; Flags: ignoreversion recursesubdirs
-Source: "..\browser\ReadSelection.exe"; DestDir: "{app}\app\browser"; Tasks: browser; Flags: ignoreversion
+Source: "..\build\bin\ReadSelection.exe"; DestDir: "{app}\app\browser"; Tasks: browser; Flags: ignoreversion
 Source: "..\browser\native-host.json"; DestDir: "{app}\app\browser"; Tasks: browser; Flags: ignoreversion
 Source: "..\browser\extension\*"; DestDir: "{app}\app\browser\extension"; Tasks: browser; Flags: ignoreversion
 Source: "{tmp}\piper\*"; DestDir: "{app}\piper-nst\piper"; Flags: external recursesubdirs ignoreversion

@@ -19,7 +19,7 @@ class ProductName(unittest.TestCase):
 
     def test_public_files_use_only_the_current_product_name(self):
         root = Path(__file__).resolve().parents[1]
-        files = [*root.glob("*.md"), root / "version.txt", root / "installer/components.txt",
+        files = [*root.glob("*.md"), root / "installer/version.txt", root / "installer/components.txt",
                  root / "installer/signpath.xml", *root.glob(".github/workflows/*.yml"),
                  root / "browser/native-host.json", *root.glob("browser/extension/*.*")]
         for path in files:
@@ -34,6 +34,37 @@ class InstalledPaths(unittest.TestCase):
         self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.data = self.home / "Local" / "Read on Cue"
         self.hooks = self.home / ".claude" / "hooks"
+
+    def test_source_build_finds_both_compiled_bridges(self):
+        root = Path(__file__).resolve().parents[1]
+        self.assertEqual(Path(reader_paths.__file__).parent, root / "src")
+        for bridge, name in ((reader_paths.TERMINAL_BRIDGE, "TerminalBridge.exe"),
+                             (reader_paths.SELECTION_BRIDGE, "SelectionBridge.exe")):
+            self.assertEqual(bridge, root / "build/bin" / name)
+            self.assertTrue(bridge.is_file(), bridge)
+
+    def test_bundled_player_uses_embedded_selection_and_installed_terminal_bridge(self):
+        with patch.object(Path, "home", return_value=self.home), patch.dict(
+                os.environ, LOCALAPPDATA=str(self.data.parent)), patch.object(
+                reader_paths.sys, "frozen", True, create=True):
+            paths = runpy.run_path(reader_paths.__file__)
+        self.assertEqual(paths["SELECTION_BRIDGE"], Path(reader_paths.__file__).with_name("SelectionBridge.exe"))
+        self.assertEqual(paths["TERMINAL_BRIDGE"], self.data / "app/TerminalBridge.exe")
+        self.assertEqual(paths["STATE_DIR"], self.data / "state")
+
+    def test_checkout_keeps_old_preferences_and_manual_hooks_stay_portable(self):
+        checkout = self.home / "checkout"
+        src = checkout / "src"
+        src.mkdir(parents=True)
+        self.assertEqual(reader_paths.source_paths(self.hooks), (self.hooks, self.hooks))
+        self.assertEqual(reader_paths.source_paths(src), (src, src))
+        (checkout / "build.ps1").touch()
+        state, binaries = reader_paths.source_paths(src)
+        self.assertEqual(binaries, checkout / "build/bin")
+        self.assertEqual(state, checkout / ".state")
+        self.assertTrue(state.is_dir())
+        (checkout / "reader_preferences.json").write_text("{}", encoding="utf-8")
+        self.assertEqual(reader_paths.source_paths(src), (checkout, binaries))
 
     def test_player_and_hook_share_new_or_existing_user_folders(self):
         desktop = self.home / "Desktop"

@@ -67,11 +67,26 @@ def installed_paths(home, data):
     return state, bridge
 
 
+def source_paths(folder):
+    """Keep standalone hooks portable and checkout builds out of the source tree."""
+    root = folder.parent
+    if folder.name != "src" or not (root / "build.ps1").is_file():
+        return folder, folder
+    legacy = ("reader_preferences.json", "las_upp_gui.json", "tab_bindings.json",
+              "las_upp_flikminne.json", "tab_sessions", "las_upp_fliksessioner")
+    state = root if any((root / name).exists() for name in legacy) else root / ".state"
+    state.mkdir(exist_ok=True)
+    return state, root / "build/bin"
+
+
+MODULE_DIR = Path(__file__).resolve().parent
 if getattr(sys, "frozen", False):
     STATE_DIR, TERMINAL_BRIDGE = installed_paths(Path.home(), DATA_DIR)
+    SELECTION_BRIDGE = MODULE_DIR / "SelectionBridge.exe"
 else:
-    STATE_DIR = Path(__file__).resolve().parent
-    TERMINAL_BRIDGE = STATE_DIR / "TerminalBridge.exe"
+    STATE_DIR, BRIDGE_DIR = source_paths(MODULE_DIR)
+    TERMINAL_BRIDGE = BRIDGE_DIR / "TerminalBridge.exe"
+    SELECTION_BRIDGE = BRIDGE_DIR / "SelectionBridge.exe"
 
 
 def session_dir(folder):

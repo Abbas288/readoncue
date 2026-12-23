@@ -15,7 +15,7 @@ python -m pip install -r requirements.txt
 .\build.ps1
 ```
 
-The build produces `dist\ReadOnCue.exe`, `TerminalBridge.exe`, `SelectionBridge.exe` and `browser\ReadSelection.exe`. The player bundles its Python runtime and `SelectionBridge.exe`. The manually installed Python hook uses your Python installation.
+The build produces `dist\ReadOnCue.exe` and three helpers in `build\bin`. The player bundles Python and `SelectionBridge.exe`. A manual hook uses your Python installation.
 
 ## Create the Windows installer
 
@@ -108,7 +108,7 @@ $app = Join-Path $env:LOCALAPPDATA 'Read on Cue\app'
 $hooks = Join-Path $env:USERPROFILE '.claude\hooks'
 New-Item -ItemType Directory -Force -Path $app,$hooks | Out-Null
 Copy-Item dist\ReadOnCue.exe -Destination $app
-Copy-Item reader_hook.py,reader_paths.py,speech_sv.json,speech_en.json,terminal_tabs.py,TerminalBridge.exe -Destination $hooks
+Copy-Item src\reader_hook.py,src\reader_paths.py,src\speech_sv.json,src\speech_en.json,src\terminal_tabs.py,build\bin\TerminalBridge.exe -Destination $hooks
 Start-Process (Join-Path $app 'ReadOnCue.exe')
 ```
 
@@ -118,7 +118,7 @@ For an installer-managed upgrade, run Setup over the existing installation. Keep
 
 For manual installations, close the player and back up the existing app and hook files. Keep the existing data folder under `%LOCALAPPDATA%`. Look for the folder containing `piper-nst`. Copy `ReadOnCue.exe` into its `app` subfolder and update desktop copies and shortcuts to point to the new executable. Update `reader_paths.py` beside the manual hook. If you use the extension, run `browser/install.ps1` again and reload it. Confirm the new player launches before retiring the old executable.
 
-If running from source, keep `tempo_audio.py`, `desktop_selection.py`, `speed_wheel.py` and the compiled `SelectionBridge.exe` beside `reader_widget.pyw`.
+To run from source, build the helpers with `.\build.ps1 -TestsOnly`, then run `python src\reader_widget.pyw`. New checkouts store local preferences in `.state`. Existing checkouts keep their settings in place.
 
 For versions before 1.5, also copy both updated speech rule files and `reader_hook.py` to the hooks directory. Previously cached audio uses the old timing. The player regenerates it once for sources with prefetch enabled.
 

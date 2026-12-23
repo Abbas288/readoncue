@@ -19,7 +19,7 @@ class NativeSelection(unittest.TestCase):
             fixture = Path(folder) / "SelectionFixture.exe"
             command = [framework / "csc.exe", "/nologo", "/codepage:65001", "/main:SelectionFixture", "/reference:System.Xaml.dll",
                        f"/out:{fixture}", *(f"/reference:{framework}/WPF/{name}.dll" for name in libraries),
-                       stage / "tests/SelectionFixture.cs", stage / "SelectionBridge.cs"]
+                       stage / "tests/SelectionFixture.cs", stage / "src/windows/SelectionBridge.cs"]
             for args in (command, [fixture]):
                 completed = subprocess.run(args, capture_output=True, timeout=20,
                                            creationflags=subprocess.CREATE_NO_WINDOW)

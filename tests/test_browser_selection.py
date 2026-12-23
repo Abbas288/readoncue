@@ -106,7 +106,7 @@ class Selection(unittest.TestCase):
                 (root/folder).mkdir(exist_ok=True)
             msg={"text":"A sample selection.",title_field:"A short title","sofie":False}
             body=json.dumps(msg).encode()
-            host=stage/"browser"/"ReadSelection.exe"
+            host = stage / "build/bin/ReadSelection.exe"
             p = subprocess.run([str(host), *launch_args], input=struct.pack("<I", len(body))+body,
                                capture_output=True, env={**os.environ, "LOCALAPPDATA": d},
                                creationflags=subprocess.CREATE_NO_WINDOW, timeout=10)

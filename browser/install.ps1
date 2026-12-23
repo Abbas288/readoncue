@@ -6,7 +6,7 @@ foreach($file in 'manifest.json','background.js','options.html','options.js','ic
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot "extension\$file") -Destination $extension -Force
 }
 $exe=Join-Path $root 'ReadSelection.exe'
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'ReadSelection.exe') -Destination $exe -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../build/bin/ReadSelection.exe') -Destination $exe -Force
 $hostfile=Join-Path $root 'native-host.json'
 $manifest = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'native-host.json') | ConvertFrom-Json
 $manifest.path = $exe

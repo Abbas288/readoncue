@@ -4,10 +4,9 @@ import ctypes
 import subprocess
 import threading
 from ctypes import wintypes as w
-from pathlib import Path
+from reader_paths import SELECTION_BRIDGE as BRIDGE
 
 
-BRIDGE = Path(__file__).with_name("SelectionBridge.exe")
 LIMIT = 200_000
 
 
