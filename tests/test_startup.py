@@ -19,7 +19,8 @@ class ProductName(unittest.TestCase):
 
     def test_public_files_use_only_the_current_product_name(self):
         root = Path(__file__).resolve().parents[1]
-        files = [*root.glob("*.md"), root / "installer/version.txt", root / "installer/components.txt",
+        files = [*root.glob("*.md"), *root.glob("docs/*.md"),
+                 root / "installer/version.txt", root / "installer/components.txt",
                  root / "installer/signpath.xml", *root.glob(".github/workflows/*.yml"),
                  root / "browser/native-host.json", *root.glob("browser/extension/*.*")]
         for path in files:

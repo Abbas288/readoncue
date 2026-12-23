@@ -1,6 +1,6 @@
 # Build and test Read on Cue
 
-For normal use, [download the installer](README.md). These instructions are for contributors.
+For normal use, [download the installer](../README.md). These instructions are for contributors.
 
 ## Build on Windows
 
@@ -26,13 +26,13 @@ $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 .\build.ps1 -Installer -CompilerPath $compiler
 ```
 
-The output is `dist\ReadOnCue-Setup.exe`. The installer packages the player, optional standalone Stop hook, browser host and extension. The build collects license notices and downloads the matching edge-tts source archive. Setup fetches the external speech tools and models from the [pinned locations](installer/reader.iss) with SHA-256 verification.
+The output is `dist\ReadOnCue-Setup.exe`. The installer packages the player, optional standalone Stop hook, browser host and extension. The build collects license notices and downloads the matching edge-tts source archive. Setup fetches the external speech tools and models from the [pinned locations](../installer/reader.iss) with SHA-256 verification.
 
-The local build is unsigned. Run `./tests/test_signing.ps1` after building to exercise the verification checks. See the [code signing policy](SIGNING.md) for the manual GitHub workflow.
+The local build is unsigned. Run `./tests/test_signing.ps1` after building to exercise the verification checks. See the [code signing policy](../SIGNING.md) for the manual GitHub workflow.
 
 ## Tests
 
-The [Checks workflow](.github/workflows/checks.yml) runs on pull requests to `main` and pushes to `main`. It builds only the Windows helpers, leaving packaging and signing in the manual installer workflow.
+The [Checks workflow](../.github/workflows/checks.yml) runs on pull requests to `main` and pushes to `main`. It builds only the Windows helpers, leaving packaging and signing in the manual installer workflow.
 
 Run the workflow checks locally with the development dependencies.
 
@@ -62,17 +62,17 @@ For end-to-end testing, run the following after building the installer. The upgr
 
 ## SonarQube Cloud (optional)
 
-The Windows checks run without SonarQube credentials. To enable the separate scan, import only this repository in [SonarQube Cloud](https://sonarcloud.io/), choose CI-based analysis and disable automatic analysis. This lets the scanner use [sonar-project.properties](sonar-project.properties), including the `.pyw` extension.
+The Windows checks run without SonarQube credentials. To enable the separate scan, import only this repository in [SonarQube Cloud](https://sonarcloud.io/), choose CI-based analysis and disable automatic analysis. This lets the scanner use [sonar-project.properties](../sonar-project.properties), including the `.pyw` extension.
 
 Enable [secretless analysis for GitHub Actions](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/secretless-analysis) in the SonarQube organization's analysis settings. This applies to every linked project in that organization. In the GitHub repository's Actions settings, set the variable `SONAR_ENABLED` to `true`.
 
 Only the scan job requests a short-lived token for the linked project, after the Windows checks pass on a push to `main`. Pull requests run Windows checks without this permission. Verify that `reader_widget.pyw` appears in the first analysis.
 
-To read the results in Codex, merge [the read-only MCP settings](tools/sonarqube.toml) into your user `~/.codex/config.toml`, then run `codex mcp login sonarqube --scopes mcp:tools:read`. Start a new Codex session and ask it to list SonarQube organizations and check the project's quality gate. This login uses your personal SonarQube permissions.
+To read the results in Codex, merge [the read-only MCP settings](../tools/sonarqube.toml) into your user `~/.codex/config.toml`, then run `codex mcp login sonarqube --scopes mcp:tools:read`. Start a new Codex session and ask it to list SonarQube organizations and check the project's quality gate. This login uses your personal SonarQube permissions.
 
 ## Reusing verified downloads
 
-For repeated tests or an offline installation, put the original files below in a `ReaderFiles` folder next to the setup executable. For smoke tests the folder is `build\ReaderFiles`. The URLs and required SHA-256 values are in [reader.iss](installer/reader.iss). Setup downloads any missing or mismatched files.
+For repeated tests or an offline installation, put the original files below in a `ReaderFiles` folder next to the setup executable. For smoke tests the folder is `build\ReaderFiles`. The URLs and required SHA-256 values are in [reader.iss](../installer/reader.iss). Setup downloads any missing or mismatched files.
 
 - `Piper.zip` is the original Windows AMD64 archive.
 - `FFmpeg.zip` is the original Windows AMD64 imageio-ffmpeg wheel renamed without unpacking it.

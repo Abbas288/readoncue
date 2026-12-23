@@ -44,4 +44,4 @@ Right-click **Play** to seek or scroll the speed wheel. Pitch stays the same.
 - **Edge & Chrome** — Right-click selected text and choose **Read selection**. Microsoft speech is off by default.
 - **Claude Code** — Read locally saved responses. If local speech fails, text goes to Microsoft, including during prefetch.
 
-[Player guide](GUIDE.md) · [Setup & updates](GUIDE.md#changing-an-installation) · [Privacy](SIGNING.md#privacy) · [Build & test](BUILD.md) · [MIT license](LICENSE) · [Third-party components](installer/components.txt)
+[Player guide](docs/GUIDE.md) · [Setup & updates](docs/GUIDE.md#changing-an-installation) · [Privacy](SIGNING.md#privacy) · [Build & test](docs/BUILD.md) · [MIT license](LICENSE) · [Third-party components](installer/components.txt)

@@ -1,6 +1,6 @@
 # Player guide
 
-[Download and install Read on Cue](README.md)
+[Download and install Read on Cue](../README.md)
 
 ## Read from another app
 
