@@ -283,7 +283,7 @@ def prepare_response(text, language):
 def spoken_words(text, language):
     rules = SPEECH[language]
     comparisons = rules["comparisons"]
-    text = re.sub(r"(?<=\d)[ \t]*\*[ \t]*(?=\d)", " " + rules["times"] + " ", text)
+    text = re.sub(r"(\d)[^\S\r\n]*+\*[^\S\r\n]*+(?=\d)", r"\1 " + rules["times"] + " ", text)
     text = re.sub(r"(?<=\d)\s*([<>]=?)\s*(?=\d)", lambda m: f" {comparisons[m[1]]} ", text)
     text = re.sub(r"(\d)\s*–\s*(\d)", rules["range"], text)
     for short, word in rules["pages"].items():

@@ -107,6 +107,11 @@ class Markdown(unittest.TestCase):
 
 
 class Languages(unittest.TestCase):
+    def test_raw_multiplication_accepts_asymmetric_spacing_between_digits_only(self):
+        sample = "12\u00a0*3*\u202f4\t * 5*6 *x 7*\n8"
+        self.assertEqual(hook.spoken_words(sample, "sv"), "12 gånger 3 gånger 4 gånger 5 gånger 6 *x 7*\n8")
+        self.assertEqual(hook.spoken_words("2 *\u00a03", "en"), "2 times 3")
+
     def test_abbreviations_preserve_real_sentence_boundaries(self):
         examples = [
             ("sv", "Äpplen, päron osv. Nästa ämne.", "Äpplen, päron och så vidare. Nästa ämne."),
