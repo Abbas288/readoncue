@@ -25,14 +25,9 @@ class TerminalTests(unittest.TestCase):
         self.assertEqual(target.read_text(encoding="utf-8"), "{}")
 
     def setUp(self):
-        test = tempfile.TemporaryDirectory(dir=Path(__file__).parent)
-        self.addCleanup(test.cleanup)
-        patcher = patch.object(hook, "TEXT_DIR", Path(test.name))
-        patcher.start()
-        self.addCleanup(patcher.stop)
-        patcher = patch.object(hook.terminal,"SESSIONS",Path(test.name)/"sessions")
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(hook, "TEXT_DIR", folder))
+        self.enterContext(patch.object(hook.terminal, "SESSIONS", folder / "sessions"))
 
     def test_only_open_tabs_including_those_waiting_for_first_response(self):
         (hook.TEXT_DIR/"closed.txt").write_text("Old response.", encoding="utf-8")

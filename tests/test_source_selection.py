@@ -7,7 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from test_support import gui, stage
+from test_support import gui
 h = gui["reader_hook"]
 t = gui["terminal"]
 original_start = gui["Player"].start_playback
@@ -26,9 +26,7 @@ class TabSnapshot:
 
 class ControllerTest(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory(dir=stage)
-        self.addCleanup(temp.cleanup)
-        m = self.folder = Path(temp.name)
+        m = self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.tabs = TabSnapshot()
         self.other = t.source_key("100:1000")
         self.demo = t.source_key("200:1000")
