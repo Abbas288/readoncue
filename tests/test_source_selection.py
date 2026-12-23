@@ -321,6 +321,19 @@ class SourceSelection(ControllerTest):
             self.assertNotIn("private", saved)
             self.assertFalse(self.error)
 
+    def test_paste_retry_replaces_then_clears_the_clipboard_notice(self):
+        k = self.k
+        k.close_menu(k.menu)
+        retry = [UnicodeError(), "x" * (gui["SELECTION_LIMIT"] + 1), "Read this."]
+        with patch.object(k.root, "clipboard_get", side_effect=retry):
+            for expected in (["Copy text first"], ["Copy less text"], []):
+                self.assertEqual(k.paste_selection(), "break")
+                notices = [w.cget("text") for w in k.menu.winfo_children() if isinstance(w, tk.Label)]
+                self.assertEqual(notices, expected)
+        k.player.start_playback.assert_called_once()
+        self.assertEqual(k.player.start_playback.call_args.args[0], "Read this.")
+        self.assertFalse(self.error)
+
     def test_unusable_clipboard_does_not_interrupt_playback(self):
         k = self.k
         k.close_menu(k.menu)

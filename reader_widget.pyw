@@ -1851,6 +1851,8 @@ class Controller:
         self.read_selection(key, title, text, file)
 
     def paste_selection(self, event=None):
+        if self.menu is not None and (notice := self.menu.children.get("clipboard_notice")) is not None:
+            notice.destroy()
         try:
             text = self.root.clipboard_get()
         except (tk.TclError, UnicodeError):
@@ -1859,15 +1861,16 @@ class Controller:
             if self.menu is None:
                 self.open_playback_menu()
             message = "Copy less text" if len(text) > SELECTION_LIMIT else "Copy text first"
-            note = tk.Label(self.menu, text=message, bg="#242424", fg="white", font=self.text_font)
-            note.place(relx=.5, rely=.5, anchor="center", relwidth=.94)
             menu = self.menu
-            timer = menu.after(1600, note.destroy)
-            note.bind("<Destroy>", lambda _: menu.after_cancel(timer))
-            return "break"
-        self.read_selection(CLIPBOARD_KEY, "Clipboard", text)
-        if self._refresh_menu:
-            self._refresh_menu(True)
+            notice = tk.Label(menu, name="clipboard_notice", text=message, bg="#242424", fg="white",
+                              font=self.text_font)
+            notice.place(relx=.5, rely=.5, anchor="center", relwidth=.94)
+            timer = menu.after(1600, notice.destroy)
+            notice.bind("<Destroy>", lambda _: menu.after_cancel(timer))
+        else:
+            self.read_selection(CLIPBOARD_KEY, "Clipboard", text)
+            if self._refresh_menu:
+                self._refresh_menu(True)
         return "break"
 
     def read_selection(self, key, title, text, file=None):
