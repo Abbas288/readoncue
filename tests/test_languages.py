@@ -107,6 +107,12 @@ class Markdown(unittest.TestCase):
 
 
 class Languages(unittest.TestCase):
+    def test_spacing_before_punctuation_is_consistent_for_saved_and_raw_text(self):
+        sample = "Hello\u00a0! A\t : B\u202f, C \u00a0; D\t ?\n\nNästa   rad\t ."
+        for clean in (hook.prepare_response, hook.spoken_words):
+            with self.subTest(stage=clean.__name__):
+                self.assertEqual(clean(sample, "sv"), "Hello! A: B, C; D?\n\nNästa rad.")
+
     def test_numeric_comparisons_stay_on_their_own_line(self):
         sample = "10\n< 2 <=\n30\n40\u00a0>=3>2*1<7<=8"
         self.assertEqual(hook.spoken_words(sample, "en"),

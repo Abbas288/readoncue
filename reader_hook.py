@@ -225,6 +225,11 @@ def _table_row(row):
     return cells[0] + (": " + ", ".join(cells[1:]) if len(cells) > 1 else "")
 
 
+def _normalize_spacing(text):
+    text = re.sub(r"[ \t\u00a0\u202f]+", " ", text)
+    return re.sub(r" ([.,:;!?])", r"\1", text)
+
+
 def prepare_response(text, language):
     """Strip Markdown, leaving numbers and abbreviations for the selected voice."""
     rules = SPEECH[language]
@@ -266,8 +271,7 @@ def prepare_response(text, language):
     text = re.sub(r"\*{1,3}([^*\n]+)\*{1,3}", r"\1", text)
     text = text.replace("**", "").replace("`", "")
     text = re.sub(r"[\U0001F000-\U0001FAFF☀-➿]", "", text)
-    text = re.sub(r"[ \t]+", " ", text)
-    text = re.sub(r" +([.,:;!?])", r"\1", text)
+    text = _normalize_spacing(text)
 
     rows = []
     for row in text.splitlines():                          # Treat each line as a complete sentence.
@@ -304,7 +308,7 @@ def spoken_words(text, language):
     text = ABBREVIATIONS[language].sub(expand, text)
     for symbol, word in rules["symbols"].items():
         text = text.replace(symbol, word)
-    return re.sub(r" +([.,:;!?])", r"\1", re.sub(r"[ \t]+", " ", text))
+    return _normalize_spacing(text)
 
 
 def speech_text(text, language="auto"):
