@@ -58,8 +58,9 @@ class RuffChecks(unittest.TestCase):
     def test_directory_scan_checks_python_and_the_windowed_player(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            (root / "ruff.toml").write_bytes((ROOT / "ruff.toml").read_bytes())
-            files = ("reader_hook.py", "reader_widget.pyw")
+            (root / "pyproject.toml").write_bytes((ROOT / "pyproject.toml").read_bytes())
+            (root / "src").mkdir()
+            files = ("src/reader_hook.py", "src/reader_widget.pyw")
             for name in files:
                 (root / name).write_text("play(missing)\n", encoding="utf-8")
             result = subprocess.run(
@@ -67,7 +68,7 @@ class RuffChecks(unittest.TestCase):
                 cwd=root, capture_output=True, encoding="utf-8", check=False,
             )
             self.assertEqual(result.returncode, 1, result.stderr)
-            flagged = {Path(item["filename"]).name for item in json.loads(result.stdout)
+            flagged = {Path(item["filename"]).relative_to(root).as_posix() for item in json.loads(result.stdout)
                        if item["code"] == "F821"}
             self.assertEqual(flagged, set(files))
 
@@ -76,12 +77,13 @@ class SonarChecks(unittest.TestCase):
     def test_windows_coverage_uses_portable_paths_for_both_entry_points(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            (root / ".coveragerc").write_bytes((ROOT / ".coveragerc").read_bytes())
-            (root / "reader_hook.py").write_text("value = 1\n", encoding="utf-8")
-            (root / "reader_widget.pyw").write_text("value = 2\n", encoding="utf-8")
+            (root / "pyproject.toml").write_bytes((ROOT / "pyproject.toml").read_bytes())
+            (root / "src").mkdir()
+            (root / "src/reader_hook.py").write_text("value = 1\n", encoding="utf-8")
+            (root / "src/reader_widget.pyw").write_text("value = 2\n", encoding="utf-8")
             (root / "tests").mkdir()
             (root / "tests/run_hidden.py").write_text(
-                'import runpy\nrunpy.run_path("reader_widget.pyw")\nrunpy.run_path("reader_hook.py")\n',
+                'import runpy\nrunpy.run_path("src/reader_widget.pyw")\nrunpy.run_path("src/reader_hook.py")\n',
                 encoding="utf-8")
             for args in (["run", "tests/run_hidden.py"], ["xml"]):
                 subprocess.run([sys.executable, "-B", "-m", "coverage", *args],
@@ -89,7 +91,7 @@ class SonarChecks(unittest.TestCase):
             report = ET.parse(root / "build/coverage.xml")
             self.assertEqual({Path(s.text or ".") for s in report.findall("sources/source")}, {Path(".")})
             measured = {item.get("filename"): item.get("line-rate") for item in report.iter("class")}
-            self.assertEqual(measured, {"reader_hook.py": "1", "reader_widget.pyw": "1"})
+            self.assertEqual(measured, {"src/reader_hook.py": "1", "src/reader_widget.pyw": "1"})
 
     def test_sonar_receives_only_the_current_windows_report(self):
         source = (ROOT / ".github/workflows/checks.yml").read_text(encoding="utf-8")
