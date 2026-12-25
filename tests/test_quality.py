@@ -73,7 +73,7 @@ class WindowsChecks(unittest.TestCase):
     def check_build_coverage(self, package):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            for name in ("tests", "installer", "build"):
+            for name in ("tests", "installer", "build", "browser"):
                 (root / name).mkdir()
             script = root / "tests/test_build.ps1"
             script.write_bytes((ROOT / "tests/test_build.ps1").read_bytes())
@@ -87,12 +87,14 @@ class WindowsChecks(unittest.TestCase):
                 (root / "tests/test_upgrade.ps1").write_text(
                     "param([string]$CompilerPath)\nif ($CompilerPath -ne 'Test Compiler') { throw 'Wrong compiler' }\n"
                     "Set-Content -Path build/upgrade.txt -Value OK\n", encoding="utf-8")
-            for name in measured:
+            browser = ["browser/stage.ps1", "browser/extension-path.ps1"]
+            for name in measured + browser:
                 (root / name).write_text(
                     '$n = 1\nif ($n -eq 0) {\n    throw "Not executed"\n}\n', encoding="utf-8")
             signing = "test_signing.ps1" if package else "test_signature_policy.ps1"
-            (root / "tests" / signing).write_text(
-                "".join(f'& "$PSScriptRoot/../{name}"\n' for name in measured), encoding="utf-8")
+            for suite, paths in [(signing, measured), ("test_browser_install.ps1", browser)]:
+                (root / "tests" / suite).write_text(
+                    "".join(f'& "$PSScriptRoot/../{name}"\n' for name in paths), encoding="utf-8")
             args = ["-CompilerPath", "Test Compiler"] if package else []
             subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-File", str(script), *args],
                            cwd=root, check=True, timeout=20)
@@ -100,7 +102,7 @@ class WindowsChecks(unittest.TestCase):
             report = ET.parse(root / "build/powershell-coverage.xml")
             lines = {(file.get("path"), line.get("lineNumber")): line.get("covered")
                      for file in report.iter("file") for line in file.iter("lineToCover")}
-            for file in ["build.ps1", *measured]:
+            for file in ["build.ps1", *measured, *browser]:
                 self.assertEqual(lines[file, "2"], "true")
                 self.assertEqual(lines[file, "3"], "false")
 

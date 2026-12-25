@@ -50,7 +50,7 @@ python -B -m coverage run tests/run_hidden.py
 python -m coverage xml
 ```
 
-The build check uses synthetic signatures. To include packaging and the real signature verifier, run `.\tests\test_build.ps1 -CompilerPath $compiler`. Only SonarQube-enabled pushes to `main` upload the Python and PowerShell coverage reports from `build/`.
+The build check tests browser updates in temporary profiles without registering a native host. It checks the signing policy with synthetic signatures. To include packaging and the real signature verifier, run `.\tests\test_build.ps1 -CompilerPath $compiler`. Only SonarQube-enabled pushes to `main` upload the Python and PowerShell coverage reports from `build/`.
 
 For end-to-end testing, run the following after building the installer. The upgrade checks use temporary paths without changing Windows registration. Both installation runs use a fresh temporary profile in `build`, synthesize test sentences in both languages and uninstall. The test build disables user shortcuts, Windows registration and automatic launch. The integration run exercises the packaged hook against synthetic settings.
 
