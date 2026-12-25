@@ -1,12 +1,35 @@
 import os
 import runpy
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import reader_hook as hook
 import reader_paths
+
+
+class SourceDiscovery(unittest.TestCase):
+    def test_hook_suites_load_independently_without_the_widget(self):
+        root = Path(__file__).resolve().parents[1]
+        check = (
+            "import sys, unittest\n"
+            "loader = unittest.TestLoader()\n"
+            "suite = loader.discover('tests', pattern=sys.argv[1])\n"
+            "assert not loader.errors, loader.errors\n"
+            "assert suite.countTestCases() and 'tkinter' not in sys.modules\n"
+        )
+        with tempfile.TemporaryDirectory() as home:
+            for name in ("test_startup.py", "test_claude_integration.py"):
+                with self.subTest(module=name):
+                    result = subprocess.run(
+                        [sys.executable, "-I", "-B", "-c", check, name], cwd=root,
+                        env={**os.environ, "USERPROFILE": home, "LOCALAPPDATA": home},
+                        capture_output=True, timeout=15)
+                    self.assertEqual(result.returncode, 0, result.stderr)
 
 
 class ProductName(unittest.TestCase):
