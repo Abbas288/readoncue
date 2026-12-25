@@ -153,6 +153,8 @@ Open an interactive Claude Code session in Windows Terminal and complete a promp
 
 ### Edge and Chrome
 
+Use `.\browser\install.ps1 -WhatIf` to check the required files and see the destination without writing files or changing the registry.
+
 1. Run `.\browser\install.ps1` in PowerShell 7. It copies the extension files and registers the Native Messaging host for the current Windows user in Edge and Chrome.
 2. Open `edge://extensions` or `chrome://extensions`, enable developer mode and select **Load unpacked**.
 3. Choose the directory printed by the installer, normally `%LOCALAPPDATA%\Read on Cue\browser\extension`. Select text on a webpage and right-click **Read selection**.

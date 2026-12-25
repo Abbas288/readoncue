@@ -1,5 +1,5 @@
 #requires -Version 7.0
-param([Parameter(Mandatory)][string]$Local)
+param([Parameter(Mandatory)][string]$Local, [switch]$Preview)
 $ErrorActionPreference = 'Stop'
 $extension = & "$PSScriptRoot/extension-path.ps1" -Local $Local
 $root = Split-Path -LiteralPath $extension
@@ -16,6 +16,7 @@ foreach ($name in 'background.js', 'options.html', 'options.js', 'icon-16.png', 
     $files[(Join-Path $extension $name)] = [IO.File]::ReadAllBytes("$PSScriptRoot/extension/$name")
 }
 
+if ($Preview) { return $extension }
 $null = [IO.Directory]::CreateDirectory($extension)
 # Publish the manifest last. If a browser locks a file mid-update, undo the
 # completed replacements and remove only the files added by this attempt.

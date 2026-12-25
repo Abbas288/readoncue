@@ -1,5 +1,10 @@
-$ErrorActionPreference='Stop'
-$extension = & "$PSScriptRoot\stage.ps1" -Local $env:LOCALAPPDATA
+#requires -Version 7.0
+[CmdletBinding(SupportsShouldProcess)]
+param()
+$ErrorActionPreference = 'Stop'
+$apply = $PSCmdlet.ShouldProcess($env:LOCALAPPDATA, 'Install Read on Cue extension files and register the host in Chrome and Edge')
+$extension = & "$PSScriptRoot/stage.ps1" -Local $env:LOCALAPPDATA -Preview:(-not $apply)
+if (!$apply) { return $extension }
 $root = Split-Path -LiteralPath $extension
 $hostfile=Join-Path $root 'native-host.json'
 foreach($browser in 'Google\Chrome','Microsoft\Edge'){

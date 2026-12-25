@@ -1,8 +1,9 @@
 #requires -Version 7.0
-# Test only file deployment, never the HKCU registration in install.ps1.
+# Exercise file deployment and preview. Never register the host in HKCU.
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
 $stage = Join-Path $repo 'browser/stage.ps1'
+$install = Join-Path $repo 'browser/install.ps1'
 $parent = (Resolve-Path -LiteralPath ([IO.Path]::GetTempPath())).Path
 $case = Join-Path $parent ('cue-' + [guid]::NewGuid().ToString('N'))
 $local = Join-Path $case 'Åsa Smith'
@@ -15,9 +16,22 @@ function Get-BrowserSnapshot {
     }
 }
 
-function Assert-StageRejected([string]$script) {
-    try { $null = & $script -Local $local } catch { return }
+function Assert-StageRejected([string]$script, [switch]$Preview) {
+    try { $null = & $script -Local $local -Preview:$Preview } catch { return }
     throw 'Expected deployment to fail.'
+}
+
+function Get-InstallPreview([string]$profilePath) {
+    if (!(Get-Command -Name $install).Parameters.ContainsKey('WhatIf')) {
+        throw 'Installer must support a read-only preview.'
+    }
+    $previous = $env:LOCALAPPDATA
+    try {
+        $env:LOCALAPPDATA = $profilePath
+        & $install -WhatIf
+    } finally {
+        $env:LOCALAPPDATA = $previous
+    }
 }
 
 try {
@@ -27,6 +41,9 @@ try {
     }
     Set-Content -LiteralPath "$root/ReadSelection.exe" -Value 'Old host'
     $before = Get-BrowserSnapshot
+    if ((Get-InstallPreview $local) -cne $extension -or (Compare-Object $before (Get-BrowserSnapshot))) {
+        throw 'Preview changed the installed extension.'
+    }
 
     # A checkout without compiled helpers must leave the working copy untouched.
     $source = Join-Path $case 'browser'
@@ -34,6 +51,7 @@ try {
     Copy-Item -LiteralPath $stage, "$repo/browser/extension-path.ps1", "$repo/browser/native-host.json",
         "$repo/browser/extension" -Destination $source -Recurse
     Assert-StageRejected "$source/stage.ps1"
+    Assert-StageRejected "$source/stage.ps1" -Preview
     if (Compare-Object $before (Get-BrowserSnapshot)) { throw 'Missing host caused a partial update.' }
 
     # A file locked partway through publication must also roll back earlier replacements.
@@ -42,6 +60,10 @@ try {
     if (Compare-Object $before (Get-BrowserSnapshot)) { throw 'Locked file caused a partial update.' }
 
     $fresh = Join-Path $case 'new'
+    if ((Get-InstallPreview $fresh) -cne (Join-Path $fresh 'Read on Cue/browser/extension') -or
+            (Test-Path -LiteralPath $fresh)) {
+        throw 'Preview must report the target without creating files.'
+    }
     $installed = & $stage -Local $fresh
     if ($installed -cne (Join-Path $fresh 'Read on Cue/browser/extension') -or
             !(Test-Path -LiteralPath "$installed/manifest.json" -PathType Leaf)) {

@@ -6,7 +6,8 @@ param([ValidateNotNullOrEmpty()][string]$CompilerPath)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $probes = @{}
-$sources = @('build.ps1', 'installer/signature-policy.ps1', 'browser/stage.ps1', 'browser/extension-path.ps1')
+$sources = @('build.ps1', 'installer/signature-policy.ps1', 'browser/install.ps1',
+             'browser/stage.ps1', 'browser/extension-path.ps1')
 if ($CompilerPath) { $sources += 'installer/verify-signature.ps1' }
 try {
     foreach ($name in $sources) {

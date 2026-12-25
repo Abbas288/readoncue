@@ -87,7 +87,7 @@ class WindowsChecks(unittest.TestCase):
                 (root / "tests/test_upgrade.ps1").write_text(
                     "param([string]$CompilerPath)\nif ($CompilerPath -ne 'Test Compiler') { throw 'Wrong compiler' }\n"
                     "Set-Content -Path build/upgrade.txt -Value OK\n", encoding="utf-8")
-            browser = ["browser/stage.ps1", "browser/extension-path.ps1"]
+            browser = ["browser/install.ps1", "browser/stage.ps1", "browser/extension-path.ps1"]
             for name in measured + browser:
                 (root / name).write_text(
                     '$n = 1\nif ($n -eq 0) {\n    throw "Not executed"\n}\n', encoding="utf-8")
