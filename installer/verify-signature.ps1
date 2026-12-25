@@ -7,8 +7,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $file = Get-Item -LiteralPath $Path
 if ($file.Name -cne 'ReadOnCue-Setup.exe' -or
-    $file.VersionInfo.ProductName.Trim() -cne 'Read on Cue' -or
-    $file.VersionInfo.ProductVersion.Trim() -cne $Version) {
+    ([string]$file.VersionInfo.ProductName).Trim() -cne 'Read on Cue' -or
+    ([string]$file.VersionInfo.ProductVersion).Trim() -cne $Version) {
     throw 'Unexpected installer name, product or version.'
 }
 

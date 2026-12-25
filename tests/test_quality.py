@@ -35,6 +35,19 @@ class WindowsChecks(unittest.TestCase):
         checkout = next(s for s in self.job["steps"] if s.get("uses", "").startswith("actions/checkout@"))
         self.assertEqual(checkout["with"]["persist-credentials"], "false")
 
+    def test_installer_without_version_metadata_is_rejected_before_signing_checks(self):
+        verifier = ROOT / "installer/verify-signature.ps1"
+        with tempfile.TemporaryDirectory() as folder:
+            installer = Path(folder) / "ReadOnCue-Setup.exe"
+            installer.write_bytes(b"not an executable")
+            result = subprocess.run(
+                ["pwsh", "-NoProfile", "-NonInteractive", "-File", str(verifier),
+                 "-Path", str(installer), "-Version", "1.0", "-Publisher", "Example"],
+                capture_output=True, timeout=15, check=False)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"Unexpected installer name, product or version.", result.stderr)
+            self.assertEqual(result.stdout, b"")
+
     def test_hidden_tests_have_bridges_and_ffmpeg(self):
         self.assertNotIn("continue-on-error", self.job)
         steps = self.job["steps"]
