@@ -32,7 +32,7 @@ The local build is unsigned. Run `./tests/test_signing.ps1` after building to ex
 
 ## Tests
 
-The [Checks workflow](../.github/workflows/checks.yml) runs on pull requests to `main` and pushes to `main`. It builds only the Windows helpers, leaving packaging and signing in the manual installer workflow.
+The [Checks workflow](../.github/workflows/checks.yml) builds the Windows helpers on pull requests. Pushes to `main` also build an unsigned installer, check upgrades and verify that the release check rejects the unsigned file. Signing and release artifacts stay in the manual installer workflow.
 
 Run the workflow checks locally with the development dependencies.
 
@@ -50,7 +50,7 @@ python -B -m coverage run tests/run_hidden.py
 python -m coverage xml
 ```
 
-The build check compiles the helpers and exercises the signing policy with synthetic signatures. Only SonarQube-enabled pushes to `main` upload the Python and PowerShell coverage reports from `build/`.
+The build check uses synthetic signatures. To include packaging and the real signature verifier, run `.\tests\test_build.ps1 -CompilerPath $compiler`. Only SonarQube-enabled pushes to `main` upload the Python and PowerShell coverage reports from `build/`.
 
 For end-to-end testing, run the following after building the installer. The upgrade checks use temporary paths without changing Windows registration. Both installation runs use a fresh temporary profile in `build`, synthesize test sentences in both languages and uninstall. The test build disables user shortcuts, Windows registration and automatic launch. The integration run exercises the packaged hook against synthetic settings.
 

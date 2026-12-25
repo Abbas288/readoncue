@@ -57,30 +57,50 @@ class WindowsChecks(unittest.TestCase):
         script = next(s["run"] for s in steps if "tests/run_hidden.py" in s.get("run", ""))
         commands = [line.strip() for line in script.splitlines()]
         run = commands.index("python -B -m coverage run tests/run_hidden.py")
+        self.assertIn("if ($env:GITHUB_EVENT_NAME -eq 'push') {", commands[:run])
+        self.assertIn("$compiler = & ./installer/runner-tools.ps1", commands[:run])
+        self.assertIn("./tests/test_build.ps1 -CompilerPath $compiler", commands[:run])
         self.assertIn("./installer/runner-tools.ps1 -FFmpegOnly", commands[:run])
         self.assertIn("./tests/test_build.ps1", commands[:run])
         self.assertEqual(run, len(commands) - 1)
 
     def test_build_coverage_distinguishes_hit_and_skipped_lines(self):
+        self.check_build_coverage(package=False)
+
+    def test_packaging_checks_the_unsigned_binary_and_records_the_verifier(self):
+        self.check_build_coverage(package=True)
+
+    def check_build_coverage(self, package):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             for name in ("tests", "installer", "build"):
                 (root / name).mkdir()
             script = root / "tests/test_build.ps1"
             script.write_bytes((ROOT / "tests/test_build.ps1").read_bytes())
+            expected = "$Installer -and $CompilerPath -eq 'Test Compiler'" if package else "$TestsOnly"
             (root / "build.ps1").write_text(
-                'param([switch]$TestsOnly)\nif ($TestsOnly) { return }\nthrow "Unexpected packaging"\n',
-                encoding="utf-8")
-            (root / "installer/signature-policy.ps1").write_text(
-                '$n = 1\nif ($n -eq 0) {\n    throw "Not executed"\n}\n', encoding="utf-8")
-            (root / "tests/test_signature_policy.ps1").write_text(
-                '. "$PSScriptRoot/../installer/signature-policy.ps1"\n', encoding="utf-8")
-            subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-File", str(script)],
+                'param([switch]$TestsOnly, [switch]$Installer, [string]$CompilerPath)\n'
+                f'if ({expected}) {{ return }}\nthrow "Wrong build mode"\n', encoding="utf-8")
+            measured = ["installer/signature-policy.ps1"]
+            if package:
+                measured.append("installer/verify-signature.ps1")
+                (root / "tests/test_upgrade.ps1").write_text(
+                    "param([string]$CompilerPath)\nif ($CompilerPath -ne 'Test Compiler') { throw 'Wrong compiler' }\n"
+                    "Set-Content -Path build/upgrade.txt -Value OK\n", encoding="utf-8")
+            for name in measured:
+                (root / name).write_text(
+                    '$n = 1\nif ($n -eq 0) {\n    throw "Not executed"\n}\n', encoding="utf-8")
+            signing = "test_signing.ps1" if package else "test_signature_policy.ps1"
+            (root / "tests" / signing).write_text(
+                "".join(f'& "$PSScriptRoot/../{name}"\n' for name in measured), encoding="utf-8")
+            args = ["-CompilerPath", "Test Compiler"] if package else []
+            subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-File", str(script), *args],
                            cwd=root, check=True, timeout=20)
+            self.assertEqual((root / "build/upgrade.txt").exists(), package)
             report = ET.parse(root / "build/powershell-coverage.xml")
             lines = {(file.get("path"), line.get("lineNumber")): line.get("covered")
                      for file in report.iter("file") for line in file.iter("lineToCover")}
-            for file in ("build.ps1", "installer/signature-policy.ps1"):
+            for file in ["build.ps1", *measured]:
                 self.assertEqual(lines[file, "2"], "true")
                 self.assertEqual(lines[file, "3"], "false")
 

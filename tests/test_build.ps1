@@ -1,12 +1,15 @@
 #requires -Version 7.0
 using namespace System.Management.Automation.Language
+param([ValidateNotNullOrEmpty()][string]$CompilerPath)
 
 # Measure only executable statements in the build and policy scripts under test.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $probes = @{}
+$sources = @('build.ps1', 'installer/signature-policy.ps1')
+if ($CompilerPath) { $sources += 'installer/verify-signature.ps1' }
 try {
-    foreach ($name in 'build.ps1', 'installer/signature-policy.ps1') {
+    foreach ($name in $sources) {
         $path = Join-Path $root $name
         $ast = (Get-Command -Name $path).ScriptBlock.Ast
         $commands = $ast.FindAll({ param($node) $node -is [CommandBaseAst] }, $true)
@@ -14,8 +17,14 @@ try {
         $probes[$name] = Set-PSBreakpoint -Script $path -Line $lines -Action { continue }
     }
 
-    & "$root/build.ps1" -TestsOnly
-    & "$PSScriptRoot/test_signature_policy.ps1"
+    if ($CompilerPath) {
+        & "$root/build.ps1" -Installer -CompilerPath $CompilerPath
+        & "$PSScriptRoot/test_upgrade.ps1" -CompilerPath $CompilerPath
+        & "$PSScriptRoot/test_signing.ps1"
+    } else {
+        & "$root/build.ps1" -TestsOnly
+        & "$PSScriptRoot/test_signature_policy.ps1"
+    }
 
     $report = [xml]'<coverage version="1"/>'
     foreach ($name in $probes.Keys) {

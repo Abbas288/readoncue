@@ -36,8 +36,13 @@ jobs:
       - name: Run hidden Windows tests
         shell: pwsh
         run: |
-          ./installer/runner-tools.ps1 -FFmpegOnly
-          ./tests/test_build.ps1
+          if ($env:GITHUB_EVENT_NAME -eq 'push') {
+            $compiler = & ./installer/runner-tools.ps1
+            ./tests/test_build.ps1 -CompilerPath $compiler
+          } else {
+            ./installer/runner-tools.ps1 -FFmpegOnly
+            ./tests/test_build.ps1
+          }
           python -B -m coverage run tests/run_hidden.py
       - name: Export Windows coverage
         run: python -m coverage xml
